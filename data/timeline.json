@@ -1,0 +1,293 @@
+{
+  "_about": "Events for the timeline. 'sort' is a number used only for ordering (negative = BC). 'verify' records how each date was checked; anything marked TODO could not be pinned to one exact date and is shown with a '~' or a range on the page.",
+  "categories": {
+    "classical": { "label": "Classical", "color": "#c98a4b" },
+    "mechanical": { "label": "Mechanical", "color": "#b07cc6" },
+    "modern": { "label": "Modern / computer", "color": "#4fa3d1" },
+    "publickey": { "label": "Public-key", "color": "#e0b341" },
+    "internet": { "label": "Internet era", "color": "#5cb88a" },
+    "pq": { "label": "Post-quantum", "color": "#e0697e" }
+  },
+  "events": [
+    {
+      "id": "hieroglyphs", "year": "~1900 BC", "sort": -1900, "category": "classical",
+      "title": "Unusual hieroglyphs",
+      "desc": "A scribe in Egypt carves strange, swapped-in symbols into a tomb inscription.",
+      "why": "The earliest known case of someone deliberately altering writing, though probably for mystery or prestige rather than secrecy.",
+      "details": "The inscription in the tomb of Khnumhotep II at Beni Hasan uses non-standard hieroglyphs in place of the usual ones. Historians such as David Kahn treat it as the first known deliberate transformation of text. It was not a secret code in the modern sense.",
+      "verify": "TODO: date is approximate (Middle Kingdom, c. 1900 BC); widely cited via Kahn, 'The Codebreakers'."
+    },
+    {
+      "id": "scytale", "year": "~400 BC", "sort": -400, "category": "classical",
+      "title": "The Spartan scytale",
+      "desc": "Wrap a strip of leather around a rod, write along it, unwrap it: the letters look jumbled.",
+      "why": "Shows the idea of a key: only a rod of the same thickness lines the letters back up.",
+      "details": "Ancient writers including Plutarch describe Spartan commanders using the scytale. Some historians doubt it was really used for secrecy, rather than as a way to authenticate messages.",
+      "verify": "TODO: date approximate; ancient accounts are later than the events they describe."
+    },
+    {
+      "id": "caesar", "year": "~50 BC", "sort": -50, "category": "classical",
+      "title": "Caesar cipher",
+      "desc": "Julius Caesar shifts every letter three places along the alphabet.",
+      "why": "The classic 'shift cipher', and the simplest example of a key: the size of the shift.",
+      "details": "The Roman historian Suetonius records that Caesar wrote private letters with each letter replaced by the one three places later. With only 25 possible shifts, it can be broken by trying them all.",
+      "verify": "Approximate; Caesar's correspondence dates to the mid-1st century BC (source: Suetonius)."
+    },
+    {
+      "id": "alkindi", "year": "~850 AD", "sort": 850, "category": "classical", "broken": true,
+      "title": "Al-Kindi invents codebreaking",
+      "desc": "In Baghdad, Al-Kindi explains how to break ciphers by counting which symbols appear most often.",
+      "why": "The first systematic codebreaking method. It broke every simple letter-for-letter cipher.",
+      "details": "In his manuscript on deciphering cryptographic messages, Al-Kindi describes frequency analysis: in any language some letters (like E in English) are far more common, so the most common symbol in a secret message probably stands for one of them.",
+      "verify": "TODO: Al-Kindi lived c. 801–873; the manuscript is not precisely dated."
+    },
+    {
+      "id": "alberti", "year": "1467", "sort": 1467, "category": "classical",
+      "title": "Alberti's cipher disk",
+      "desc": "Two rotating alphabet rings let the writer change the substitution partway through a message.",
+      "why": "The first 'polyalphabetic' cipher, designed to beat frequency counting.",
+      "details": "Leon Battista Alberti described a disk of two concentric alphabets. Turning the inner ring every few words changes which letter stands for which, so counting letters no longer reveals much.",
+      "verify": "Alberti's 'De Cifris' is dated c. 1467."
+    },
+    {
+      "id": "vigenere", "year": "1553 / 1586", "sort": 1553, "category": "classical",
+      "title": "'The indecipherable cipher'",
+      "desc": "Bellaso uses a keyword to choose a different shift for each letter. It is later credited to Vigenère.",
+      "why": "For about 300 years it was considered unbreakable: 'le chiffre indéchiffrable'.",
+      "details": "Giovan Battista Bellaso published the keyword-based method in 1553. Blaise de Vigenère described a stronger 'autokey' version in 1586, and the keyword method took his name.",
+      "verify": "Bellaso 1553 and Vigenère 1586 are the standard dates."
+    },
+    {
+      "id": "kasiski", "year": "1854–1863", "sort": 1854, "category": "classical", "broken": true,
+      "title": "Babbage and Kasiski break Vigenère",
+      "desc": "Repeated patterns in the scrambled text reveal the keyword's length, and then the keyword.",
+      "why": "The 'unbreakable' cipher falls, a lesson that would be repeated many times.",
+      "details": "Charles Babbage broke it around 1854 but never published his method. Friedrich Kasiski published a general attack in 1863. Once you know the keyword length, it turns into several easy Caesar ciphers.",
+      "verify": "Babbage c. 1854 (unpublished); Kasiski published 1863."
+    },
+    {
+      "id": "otp", "year": "1917", "sort": 1917, "category": "mechanical",
+      "title": "The one-time pad",
+      "desc": "Gilbert Vernam combines a message with a random key tape as long as the message.",
+      "why": "If the key is truly random, as long as the message, and never reused, it cannot be broken. Ever.",
+      "details": "Vernam built a teleprinter cipher in 1917 (patented 1919); Joseph Mauborgne added the requirement that the key be random and used only once. Claude Shannon later proved this is perfectly secure. The catch is sharing all that key material.",
+      "verify": "Invention 1917; US patent 1,310,719 granted 1919."
+    },
+    {
+      "id": "enigma", "year": "1920s–1945", "sort": 1920, "category": "mechanical", "broken": true,
+      "title": "Enigma, and the people who broke it",
+      "desc": "Rotor machines scramble military radio traffic, and teams of codebreakers break them.",
+      "why": "Codebreaking became industrial and helped shape the course of the Second World War.",
+      "details": "Polish mathematician Marian Rejewski worked out Enigma's wiring in 1932. In 1939 Poland shared its work with Britain and France, and Bletchley Park (including Alan Turing) scaled the attack up with electromechanical 'bombes'.",
+      "verify": "Rejewski's break: December 1932. Bletchley Park operations 1939–1945."
+    },
+    {
+      "id": "shannon", "year": "1949", "sort": 1949, "category": "modern",
+      "title": "Shannon makes it a science",
+      "desc": "Claude Shannon's paper puts secrecy on a mathematical footing.",
+      "why": "From here on, ciphers could be analysed and compared with mathematics instead of guesswork.",
+      "details": "'Communication Theory of Secrecy Systems' (1949) defined perfect secrecy, proved the one-time pad achieves it, and introduced the ideas of 'confusion' and 'diffusion' that modern ciphers like AES still follow.",
+      "verify": "Published in the Bell System Technical Journal, 1949."
+    },
+    {
+      "id": "dh", "year": "1976", "sort": 1976, "category": "publickey",
+      "title": "Diffie–Hellman key exchange",
+      "desc": "Two strangers can agree a secret key while everyone else is listening.",
+      "why": "The public-key era begins. Britain's GCHQ had found similar ideas secretly in the early 1970s, declassified in 1997.",
+      "details": "Whitfield Diffie and Martin Hellman's paper 'New Directions in Cryptography' (1976) solved the key-sharing problem. At GCHQ, James Ellis, Clifford Cocks and Malcolm Williamson had reached similar results between 1970 and 1974.",
+      "verify": "Paper published November 1976; GCHQ work made public 1997."
+    },
+    {
+      "id": "rsa", "year": "1977", "sort": 1977, "category": "publickey",
+      "title": "RSA, and DES becomes the US standard",
+      "desc": "Rivest, Shamir and Adleman publish a lock anyone can close but only you can open. The US adopts DES for data.",
+      "why": "RSA made public-key encryption and digital signatures practical. DES became the first widely used public standard cipher.",
+      "details": "RSA's security rests on how hard it is to split a huge number into its prime factors. DES was published as US federal standard FIPS 46 in 1977.",
+      "verify": "RSA described 1977; DES published as FIPS 46 in January 1977."
+    },
+    {
+      "id": "ecc", "year": "1985", "sort": 1985, "category": "publickey",
+      "title": "Elliptic-curve cryptography",
+      "desc": "Neal Koblitz and Victor Miller independently propose public-key systems built on curves.",
+      "why": "The same security as RSA with much smaller keys. It now protects most web and phone traffic.",
+      "details": "Miller presented his proposal at a 1985 conference. Koblitz's paper, submitted in 1985, was published in 1987.",
+      "verify": "Both proposals date to 1985 (Koblitz's paper appeared in 1987)."
+    },
+    {
+      "id": "pgp", "year": "1991", "sort": 1991, "category": "internet",
+      "title": "PGP for everyone",
+      "desc": "Phil Zimmermann releases 'Pretty Good Privacy', free strong encryption for email.",
+      "why": "Strong cryptography leaves government labs and reaches the public.",
+      "details": "The US government investigated Zimmermann for possible export violations, since strong cryptography was then legally classed like munitions. The case was dropped in 1996.",
+      "verify": "Released June 1991."
+    },
+    {
+      "id": "clipper", "year": "1993", "sort": 1993, "category": "internet",
+      "title": "The Clipper Chip",
+      "desc": "The US proposes an encryption chip with a built-in spare key held by the government.",
+      "why": "The first public 'Crypto War' over government access. The chip was abandoned after a flaw was found.",
+      "details": "Clipper used 'key escrow': copies of each device's key would be held by government agencies. In 1994 Matt Blaze showed the escrow mechanism could be bypassed. The debate over lawful access recurs to this day.",
+      "verify": "Announced April 1993."
+    },
+    {
+      "id": "shor", "year": "1994", "sort": 1994, "category": "pq",
+      "title": "Shor's algorithm",
+      "desc": "Peter Shor shows a large enough quantum computer could break RSA and elliptic curves quickly.",
+      "why": "The warning shot that started the slow road to post-quantum cryptography.",
+      "details": "Shor's algorithm finds prime factors and discrete logarithms efficiently on a quantum computer. No quantum computer today is anywhere near big enough, but the threat is taken seriously because data can be stored now and decrypted later.",
+      "verify": "Presented at FOCS 1994."
+    },
+    {
+      "id": "tls", "year": "1995–1999", "sort": 1995, "category": "internet",
+      "title": "SSL, then TLS, secure the web",
+      "desc": "The padlock in the browser arrives, so shopping and banking online become possible.",
+      "why": "Cryptography quietly becomes part of everyday life for billions of people.",
+      "details": "Netscape released SSL 2.0 in 1995 and SSL 3.0 in 1996. The IETF standardised its successor, TLS 1.0, in 1999 (RFC 2246).",
+      "verify": "SSL 2.0 1995; SSL 3.0 1996; TLS 1.0 January 1999."
+    },
+    {
+      "id": "deepcrack", "year": "1998", "sort": 1998, "category": "modern", "broken": true,
+      "title": "Deep Crack breaks DES",
+      "desc": "A purpose-built $250,000 machine finds a DES key in about 56 hours.",
+      "why": "Proof that DES's 56-bit key was too small. Key size really matters.",
+      "details": "The Electronic Frontier Foundation built 'Deep Crack' to show that DES could be brute-forced cheaply. In 1999 it, with distributed.net, did it in under 23 hours.",
+      "verify": "July 1998, EFF DES Cracker."
+    },
+    {
+      "id": "aes", "year": "2001", "sort": 2001, "category": "modern",
+      "title": "AES replaces DES; SHA-2 arrives",
+      "desc": "After an open public competition, the Belgian cipher Rijndael becomes the new standard: AES.",
+      "why": "Open competition, not secrecy, produced the cipher that now protects almost everything.",
+      "details": "AES was published as FIPS 197 in November 2001. The SHA-2 hash family (including SHA-256) was published in draft in 2001 and standardised in FIPS 180-2 in 2002.",
+      "verify": "AES: FIPS 197, Nov 2001. SHA-2: draft 2001, FIPS 180-2 August 2002."
+    },
+    {
+      "id": "md5sha1", "year": "2004–2005", "sort": 2004, "category": "modern", "broken": true,
+      "title": "MD5 and SHA-1 crack",
+      "desc": "Researchers led by Xiaoyun Wang find two different inputs with the same MD5 fingerprint, and a shortcut against SHA-1.",
+      "why": "Fingerprints that can be faked are useless for signatures. The move away from MD5 and SHA-1 began.",
+      "details": "Practical MD5 collisions were shown in 2004. In 2005 the same team showed SHA-1 was far weaker than designed, though a real SHA-1 collision took until 2017.",
+      "verify": "MD5 collision August 2004; SHA-1 attack February 2005 (theoretical, not yet practical)."
+    },
+    {
+      "id": "bitcoin", "year": "2008", "sort": 2008, "category": "internet",
+      "title": "The Bitcoin whitepaper",
+      "desc": "Hashes and digital signatures become the foundation of a digital currency.",
+      "why": "Cryptography used not to hide information but to make records that can't be quietly rewritten.",
+      "details": "'Bitcoin: A Peer-to-Peer Electronic Cash System' was published under the name Satoshi Nakamoto in October 2008. It chains blocks together with SHA-256 and authorises payments with elliptic-curve signatures.",
+      "verify": "Whitepaper dated 31 October 2008."
+    },
+    {
+      "id": "fhe", "year": "2009", "sort": 2009, "category": "modern",
+      "title": "Computing on encrypted data",
+      "desc": "Craig Gentry shows how to do any calculation on data while it stays encrypted.",
+      "why": "A cloud could one day process your data without ever seeing it.",
+      "details": "Fully homomorphic encryption had been an open problem since 1978. Gentry's 2009 construction was far too slow to use, but it started a field that is now becoming practical for some tasks.",
+      "verify": "Gentry's thesis and STOC paper, 2009."
+    },
+    {
+      "id": "snowden", "year": "2013", "sort": 2013, "category": "internet",
+      "title": "Snowden revelations",
+      "desc": "Leaked documents reveal mass surveillance and raise doubts about a random-number standard.",
+      "why": "Trust in standards was shaken, and encryption by default spread much faster afterwards.",
+      "details": "Reporting suggested the NSA had influenced Dual_EC_DRBG, a random-number generator in a NIST standard. NIST withdrew it in 2014. Large companies sped up encrypting their own internal and user traffic.",
+      "verify": "June 2013 onward; NIST withdrew Dual_EC_DRBG recommendation in 2014."
+    },
+    {
+      "id": "heartbleed", "year": "2014", "sort": 2014, "category": "internet", "broken": true,
+      "title": "Heartbleed",
+      "desc": "A tiny bug in OpenSSL lets attackers read chunks of a server's memory, including secret keys.",
+      "why": "The maths was fine. The code wasn't. Implementation bugs are the usual weak point.",
+      "details": "The flaw (CVE-2014-0160) was a missing length check in the TLS 'heartbeat' feature. It affected a large share of web servers and led to new funding for critical open-source projects.",
+      "verify": "Disclosed 7 April 2014."
+    },
+    {
+      "id": "sha3", "year": "2015", "sort": 2015, "category": "modern",
+      "title": "SHA-3 standardised",
+      "desc": "A new hash function, Keccak, built in a completely different way from SHA-2.",
+      "why": "A backup design, so one new attack can't take out every fingerprint at once.",
+      "details": "Keccak won NIST's public hash competition in 2012 and was published as FIPS 202 in August 2015.",
+      "verify": "FIPS 202, August 2015."
+    },
+    {
+      "id": "pqcomp", "year": "2016", "sort": 2016, "category": "pq",
+      "title": "Post-quantum competition; WhatsApp encrypts end to end",
+      "desc": "NIST asks the world for quantum-safe algorithms. WhatsApp finishes turning on end-to-end encryption for everyone.",
+      "why": "Preparing for the next threat while today's best practice reaches over a billion people.",
+      "details": "NIST issued its call for post-quantum proposals in December 2016. WhatsApp completed its rollout of the Signal protocol in April 2016.",
+      "verify": "WhatsApp: April 2016. NIST call for proposals: December 2016."
+    },
+    {
+      "id": "shattered", "year": "2017", "sort": 2017, "category": "modern", "broken": true,
+      "title": "SHAttered: SHA-1 really collides",
+      "desc": "Google and CWI Amsterdam publish two different PDF files with the same SHA-1 fingerprint.",
+      "why": "Twelve years after the first warning, the attack became real. Slow migration has a cost.",
+      "details": "The attack took the equivalent of about 6,500 years of single-CPU computation. It was enough to show SHA-1 must not be trusted for signatures.",
+      "verify": "Announced 23 February 2017."
+    },
+    {
+      "id": "tls13", "year": "2018", "sort": 2018, "category": "internet",
+      "title": "TLS 1.3",
+      "desc": "A faster, simpler version of the web's padlock protocol, with old weak options removed.",
+      "why": "Removing choices removed whole classes of attack.",
+      "details": "Published as RFC 8446 in August 2018. Every connection now gets 'forward secrecy': stealing a server's key later won't unlock old traffic.",
+      "verify": "RFC 8446, August 2018."
+    },
+    {
+      "id": "nist2022", "year": "2022", "sort": 2022, "category": "pq", "broken": true,
+      "title": "NIST picks winners; SIKE falls",
+      "desc": "NIST selects Kyber, Dilithium, Falcon and SPHINCS+. A different candidate, SIKE, is broken on a single laptop.",
+      "why": "New maths needs years of public attack before it can be trusted.",
+      "details": "The selections were announced in July 2022. Weeks later, Wouter Castryck and Thomas Decru recovered SIKE keys in about an hour on one computer core.",
+      "verify": "NIST selections 5 July 2022; SIKE attack published July/August 2022."
+    },
+    {
+      "id": "hybrid", "year": "2023–2024", "sort": 2023, "category": "pq",
+      "title": "Hybrid post-quantum goes live",
+      "desc": "Signal, iMessage and Chrome start combining old and new key exchange in everyday connections.",
+      "why": "Hybrids protect you even if one of the two methods turns out to be weak.",
+      "details": "Signal launched PQXDH in September 2023. Apple's iMessage PQ3 shipped with iOS 17.4 in 2024. Chrome enabled hybrid post-quantum key exchange by default on desktop in 2024.",
+      "verify": "Signal 19 Sept 2023; Apple PQ3 announced Feb 2024; Chrome 124, April 2024."
+    },
+    {
+      "id": "fips203", "year": "Aug 2024", "sort": 2024.6, "category": "pq",
+      "title": "First post-quantum standards",
+      "desc": "NIST publishes FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA).",
+      "why": "Organisations can now migrate to quantum-safe cryptography using official standards.",
+      "details": "ML-KEM (from Kyber) is for agreeing keys; ML-DSA (from Dilithium) and SLH-DSA (from SPHINCS+) are for signatures. They were published on 13 August 2024.",
+      "verify": "13 August 2024 (csrc.nist.gov)."
+    },
+    {
+      "id": "hqc", "year": "Mar 2025", "sort": 2025.2, "category": "pq",
+      "title": "HQC chosen as a backup",
+      "desc": "NIST selects HQC, a key-exchange method built on different maths from ML-KEM.",
+      "why": "Don't put all your eggs in one mathematical basket.",
+      "details": "HQC is based on error-correcting codes rather than lattices. If a weakness is ever found in lattices, it gives a fallback.",
+      "verify": "NIST announcement, 11 March 2025."
+    },
+    {
+      "id": "ir8547", "year": "Oct 2026", "sort": 2026.8, "category": "pq",
+      "title": "NIST sets the deadlines",
+      "desc": "NIST's final transition report confirms dates for retiring RSA and elliptic curves.",
+      "why": "The migration now has a clock on it.",
+      "details": "NIST IR 8547 (final, October 2026) deprecates quantum-vulnerable public-key algorithms after 2030 and disallows them under NIST standards after 2035. The November 2024 draft proposed the same headline dates.",
+      "verify": "csrc.nist.gov/pubs/ir/8547/final lists 'Date Published: October 2026'."
+    },
+    {
+      "id": "deprecate2030", "year": "2030", "sort": 2030, "category": "pq", "future": true,
+      "title": "RSA and ECC deprecated",
+      "desc": "Planned: quantum-vulnerable public-key methods are deprecated under NIST's plan.",
+      "why": "'Deprecated' means allowed only with accepted risk. Time to have moved.",
+      "details": "Future marker, from NIST IR 8547.",
+      "verify": "Planned date from NIST IR 8547 (final)."
+    },
+    {
+      "id": "disallow2035", "year": "2035", "sort": 2035, "category": "pq", "future": true,
+      "title": "RSA and ECC disallowed",
+      "desc": "Planned: quantum-vulnerable public-key methods are no longer allowed under NIST standards.",
+      "why": "The end of an era that began in 1976–77.",
+      "details": "Future marker, from NIST IR 8547.",
+      "verify": "Planned date from NIST IR 8547 (final)."
+    }
+  ]
+}

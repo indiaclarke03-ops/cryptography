@@ -1,0 +1,85 @@
+{
+  "scenarios": [
+    {
+      "id": "web", "title": "Browsing a website", "shape": "globe",
+      "use": "TLS 1.3, with hybrid post-quantum key exchange where your browser and the site support it",
+      "why": "TLS sets up a fresh secret key for every visit, proves the site is who it claims to be, then encrypts everything quickly. The hybrid version adds a quantum-safe layer alongside the classic one.",
+      "analogy": "An armoured courier van that checks the shop's ID at the door, then locks the doors for the drive.",
+      "avoid": "Old SSL and TLS 1.0/1.1, and sites still served over plain http://",
+      "quantum": "Partly",
+      "quantumNote": "Key exchange: yes, if hybrid is on. Certificates still use classic signatures today."
+    },
+    {
+      "id": "messaging", "title": "Private messaging", "shape": "bubble",
+      "use": "End-to-end encryption, such as the Signal protocol",
+      "why": "Only the people in the conversation hold the keys. The company running the service passes along sealed envelopes it cannot open.",
+      "analogy": "A letter sealed by you and opened only by your friend, even though the post office carries it.",
+      "avoid": "Apps where the provider keeps a copy of your keys, or 'encrypted' only between you and the company's server",
+      "quantum": "Partly",
+      "quantumNote": "Signal and iMessage add post-quantum key exchange; many other apps do not yet."
+    },
+    {
+      "id": "passwords", "title": "Storing passwords", "shape": "key",
+      "use": "Slow, salted password hashing: Argon2id or bcrypt",
+      "why": "The site keeps a fingerprint of your password, never the password itself. A unique 'salt' and a deliberately slow hash make guessing millions of passwords painfully expensive for a thief.",
+      "analogy": "Keeping a mould of the key, made with a slow, fiddly process, rather than a copy of the key.",
+      "avoid": "Plain text, MD5, SHA-1, or any fast, unsalted hash",
+      "quantum": "Yes",
+      "quantumNote": "Quantum computers give only a modest speed-up against hashing."
+    },
+    {
+      "id": "files", "title": "Encrypting files or a laptop", "shape": "box",
+      "use": "AES-256 (built into tools like BitLocker, FileVault and VeraCrypt)",
+      "why": "AES is fast, has been attacked in public for over 20 years, and runs in dedicated hardware in most chips. The 256-bit key leaves a big safety margin.",
+      "analogy": "A bank-vault door fitted to your filing cabinet.",
+      "avoid": "DES, 'password-protected' files that use old formats, and homemade schemes",
+      "quantum": "Yes",
+      "quantumNote": "AES-256 is expected to remain safe. AES-128 loses some margin."
+    },
+    {
+      "id": "updates", "title": "Proving software updates are genuine", "shape": "seal",
+      "use": "Digital signatures: Ed25519 or ECDSA today; ML-DSA, SLH-DSA or LMS/XMSS for post-quantum",
+      "why": "Your device checks the maker's signature before installing anything. A tampered update fails the check and is refused.",
+      "analogy": "A wax seal on the parcel that only the factory can make, and anyone can check.",
+      "avoid": "Unsigned updates, or updates downloaded over unencrypted connections with no signature check",
+      "quantum": "Not yet",
+      "quantumNote": "Today's signatures would fall to a large quantum computer; hash-based options (LMS/XMSS, SLH-DSA) are ready now."
+    },
+    {
+      "id": "longterm", "title": "Secrets that must last 10+ years", "shape": "hourglass",
+      "use": "Post-quantum key exchange (ML-KEM) now, usually as a hybrid with today's methods",
+      "why": "Attackers can record encrypted traffic today and wait for a quantum computer to decrypt it later. For health, government or trade secrets, that delay doesn't help you.",
+      "analogy": "If a thief can steal the safe and open it in ten years, you need a safe that will still hold in ten years.",
+      "avoid": "Relying on RSA or elliptic curves alone",
+      "quantum": "Yes",
+      "quantumNote": "That's the point of this choice."
+    },
+    {
+      "id": "iot", "title": "Tiny devices: sensors, smart locks", "shape": "chip",
+      "use": "Lightweight ciphers such as Ascon (NIST SP 800-232, 2025)",
+      "why": "Small devices have little power and memory. Ascon was designed to be secure while running on a tiny chip or a coin battery.",
+      "analogy": "A small, light padlock that's still made of hardened steel.",
+      "avoid": "No encryption 'because the device is too small', and default passwords",
+      "quantum": "Yes",
+      "quantumNote": "Symmetric ciphers like Ascon are not seriously threatened; the key exchange around them may still need upgrading."
+    },
+    {
+      "id": "analysis", "title": "Analysing data without seeing it", "shape": "glovebox",
+      "use": "Homomorphic encryption or secure multi-party computation",
+      "why": "Hospitals or banks can compute totals, averages or risk scores across data that stays encrypted, or spread across parties, the whole time.",
+      "analogy": "A sealed glovebox: you can work on what's inside without ever touching or seeing it.",
+      "avoid": "Pooling raw data in one place just to compute a statistic",
+      "quantum": "Partly",
+      "quantumNote": "Many modern homomorphic schemes are lattice-based and expected to be quantum-safe. Trade-off: much slower than normal computing."
+    },
+    {
+      "id": "zkp", "title": "Proving something without revealing it", "shape": "eye",
+      "use": "Zero-knowledge proofs, for example to prove 'I'm over 18' without showing your date of birth",
+      "why": "You convince someone a statement is true while giving away nothing else.",
+      "analogy": "Showing you know the password to a door by walking through it, without saying the password.",
+      "avoid": "Handing over a full ID document when one fact would do",
+      "quantum": "Partly",
+      "quantumNote": "Some proof systems are quantum-safe (hash-based ones); many popular ones are not yet."
+    }
+  ]
+}
