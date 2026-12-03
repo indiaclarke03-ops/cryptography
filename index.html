@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cryptography, Explained</title>
+  <meta name="description" content="An interactive, visual explainer of cryptography for people with no technical background: ciphers, keys, hashing, signatures, the history of codebreaking and the post-quantum future." />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e1326'/%3E%3Cpath d='M11 14v-3a5 5 0 0 1 10 0v3' fill='none' stroke='%23f5b13d' stroke-width='2.5'/%3E%3Crect x='8' y='14' width='16' height='12' rx='3' fill='%23f5b13d'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top" aria-label="Cryptography, Explained: back to top">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0e1326"/><path d="M11 14v-3a5 5 0 0 1 10 0v3" fill="none" stroke="#f5b13d" stroke-width="2.5"/><rect x="8" y="14" width="16" height="12" rx="3" fill="#f5b13d"/></svg>
+        <span>Cryptography, Explained</span>
+      </a>
+      <nav aria-label="Sections">
+        <ul>
+          <li><a href="#why">Why</a></li>
+          <li><a href="#blocks">Building blocks</a></li>
+          <li><a href="#timeline">Timeline</a></li>
+          <li><a href="#which-lock">Which lock?</a></li>
+          <li><a href="#risks">Risks</a></li>
+          <li><a href="#history">History’s pattern</a></li>
+          <li><a href="#future">Future</a></li>
+          <li><a href="#glossary">Glossary</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+  </header>
+
+  <main id="main">
+    <!-- ============ 1. WHY ============ -->
+    <section id="why" class="section hero" aria-labelledby="why-h">
+      <div class="prose">
+        <p class="kicker" id="top">An interactive explainer</p>
+        <h1 id="why-h">Why secrets need maths</h1>
+        <p class="lede">Every message you send, every card payment, every login travels through dozens of machines you will never see. Anyone running one of them could read along. Cryptography is how we stop them.</p>
+        <p class="cast" aria-label="The cast">Meet the cast:
+          <span class="who-chip alice"><span class="shape circle" aria-hidden="true"></span>Alice</span> sends,
+          <span class="who-chip bob"><span class="shape square" aria-hidden="true"></span>Bob</span> receives, and
+          <span class="who-chip eve"><span class="shape triangle" aria-hidden="true"></span>Eve</span> eavesdrops.
+        </p>
+      </div>
+
+      <figure class="scene" data-scene="hero" data-label="A network of glowing nodes. A message packet travels from Alice to Bob, passing Eve, who copies it.">
+        <div class="scene-extra">
+          <button class="btn accent" type="button" data-action="encrypt" aria-pressed="false">Turn on encryption</button>
+        </div>
+      </figure>
+
+      <div class="prose">
+        <p><span class="term" data-term="cryptography">Cryptography</span> is a set of techniques for keeping messages private, proving who sent them, and proving they weren’t changed on the way. It does three jobs:</p>
+      </div>
+      <ul class="jobs" role="list">
+        <li class="job">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 22v-6a8 8 0 0 1 16 0v6" fill="none" stroke="currentColor" stroke-width="3"/><rect x="11" y="22" width="26" height="18" rx="4" fill="currentColor"/></svg>
+          <h3>Confidentiality</h3>
+          <p>Only the right people can read it. <em>Eve sees noise.</em></p>
+        </li>
+        <li class="job">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l15 6v10c0 10-7 17-15 20C16 39 9 32 9 22V12z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M17 24l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+          <h3>Integrity</h3>
+          <p>Nobody changed it on the way. <em>Not one letter.</em></p>
+        </li>
+        <li class="job">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="11" width="34" height="26" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="18" cy="23" r="4" fill="currentColor"/><path d="M12 32c1-4 11-4 12 0M28 20h8M28 26h6" stroke="currentColor" stroke-width="3" fill="none"/></svg>
+          <h3>Authenticity</h3>
+          <p>It really came from who it says. <em>Not Eve in disguise.</em></p>
+        </li>
+      </ul>
+      <aside class="takeaway"><strong>The takeaway</strong> Cryptography lets strangers talk privately, and trust what they receive, over a network anyone can listen to.</aside>
+    </section>
+
+    <!-- ============ 2. BUILDING BLOCKS ============ -->
+    <section id="blocks" class="section" aria-labelledby="blocks-h">
+      <div class="prose">
+        <p class="kicker">Part 2</p>
+        <h2 id="blocks-h">The building blocks</h2>
+        <p class="lede">Seven ideas do nearly all the work. Each one is simple on its own. Together, they protect the internet.</p>
+        <ol class="mini-toc">
+          <li><a href="#ciphers">Ciphers &amp; keys</a></li>
+          <li><a href="#symmetric">One shared key</a></li>
+          <li><a href="#key-exchange">Agreeing a key in public</a></li>
+          <li><a href="#public-key">Public &amp; private keys</a></li>
+          <li><a href="#hashing">Fingerprints (hashing)</a></li>
+          <li><a href="#signatures">Digital signatures</a></li>
+          <li><a href="#tls">Putting it together</a></li>
+        </ol>
+      </div>
+
+      <!-- a) Ciphers -->
+      <article id="ciphers" class="block" aria-labelledby="ciphers-h">
+        <div class="prose">
+          <p class="kicker">2a</p>
+          <h3 id="ciphers-h">Ciphers &amp; keys</h3>
+          <p class="analogy"><span class="analogy-tag">Analogy</span> A <span class="term" data-term="cipher">cipher</span> is a recipe for scrambling. The <span class="term" data-term="key">key</span> is the secret setting that unlocks the scramble. Everyone may know the recipe; only the setting has to stay secret.</p>
+          <p>The oldest example: shift every letter along the alphabet. Turn the inner wheel to choose the shift. That number is the key.</p>
+        </div>
+
+        <div class="demo" id="caesar-demo">
+          <div class="caesar-grid">
+            <div class="wheel-wrap"><svg id="caesar-wheel" viewBox="0 0 300 300" role="img" aria-label="Cipher wheel: outer ring is the normal alphabet, inner ring is shifted by the key."></svg></div>
+            <div class="caesar-controls">
+              <label for="caesar-in">Your message</label>
+              <input id="caesar-in" type="text" value="Meet me at nine" maxlength="80" autocomplete="off" />
+              <label for="caesar-shift">Shift (the key): <output id="caesar-shift-out">3</output></label>
+              <input id="caesar-shift" type="range" min="1" max="25" value="3" />
+              <p class="out-label">Scrambled (<span class="term" data-term="ciphertext">ciphertext</span>)</p>
+              <p class="mono out" id="caesar-out" aria-live="polite"></p>
+              <button class="btn accent" type="button" id="crack-btn">Crack it</button>
+            </div>
+          </div>
+          <div id="crack-results" class="crack-results" hidden>
+            <p><strong>Trying all 25 keys took <span id="crack-ms"></span>.</strong> The one that reads like English jumps out:</p>
+            <ol id="crack-list" class="crack-list"></ol>
+          </div>
+        </div>
+
+        <div class="prose">
+          <div class="callout">
+            <p><strong>Why key size matters.</strong> A shift cipher has just 25 keys, so a computer tries them all in an instant. That’s called <span class="term" data-term="brute-force">brute force</span>.</p>
+            <p>Modern <span class="term" data-term="aes">AES</span> with a 128-bit key has about 340 million million million million million million possible keys. Trying a billion billion every second would still take around 10 trillion years.</p>
+          </div>
+          <p>Machines took the next step: change the key automatically with every letter. Type below, or press Play.</p>
+        </div>
+
+        <figure class="scene" data-scene="enigma" data-label="Three lettered rotors between a reflector and a keyboard. A glowing wire path runs through the rotors, bounces off the reflector and returns to light a lamp.">
+          <div class="scene-extra">
+            <div class="row">
+              <label class="inline-label" for="enigma-type">Type letters</label>
+              <input id="enigma-type" class="mono short" type="text" data-action="type" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. HELLO" />
+              <button class="btn" type="button" data-action="aaaa">Type A five times</button>
+              <button class="btn ghost" type="button" data-action="reset-rotors">Reset rotors</button>
+            </div>
+            <div class="lampboard" aria-hidden="true"></div>
+            <dl class="readout">
+              <div><dt>Rotor windows</dt><dd class="mono" data-out="windows"></dd></div>
+              <div><dt>You typed</dt><dd class="mono" data-out="typed"></dd></div>
+              <div><dt>Out came</dt><dd class="mono" data-out="cipher" aria-live="polite"></dd></div>
+            </dl>
+          </div>
+        </figure>
+
+        <div class="prose">
+          <p><strong>In real life:</strong> rotor machines guarded military and diplomatic messages from the 1920s to the 1940s. Polish, then British, codebreakers broke them anyway, by finding patterns, such as the fact that a letter could never turn into itself.</p>
+          <details class="deeper">
+            <summary>Go deeper</summary>
+            <p>A shift cipher is a <em>substitution</em> cipher: each letter always becomes the same other letter. Around 850 AD, Al-Kindi showed how to break any such cipher with <span class="term" data-term="frequency-analysis">frequency analysis</span>: the most common symbol probably stands for E.</p>
+            <p>Rotor machines defeat simple frequency counting because the substitution changes with every key press. The machine here is a generic teaching model: its wiring is randomly generated, it has no plugboard, and its rotors step like a car’s odometer. Real military machines added a plugboard and other tricks.</p>
+            <p>The reflector makes the machine symmetric (typing the scrambled text back in, from the same starting position, gives the original), but it also means no letter can ever encrypt to itself. Codebreakers used exactly that flaw.</p>
+          </details>
+        </div>
+        <aside class="takeaway"><strong>The takeaway</strong> The method can be public. The security lives in the key, and there must be far too many keys to try.</aside>
+      </article>
+
+      <!-- b) Symmetric -->
+      <article id="symmetric" class="block" aria-labelledby="sym-h">
+        <div class="prose">
+          <p class="kicker">2b</p>
+          <h3 id="sym-h">One shared key (symmetric encryption)</h3>
+          <p class="analogy"><span class="analogy-tag">Analogy</span> A lockbox with two identical keys: one for Alice, one for Bob. Whatever one of them locks, the other can open.</p>
+          <p>Today’s standard lockbox is <span class="term" data-term="aes">AES</span>. It treats your message as blocks of 16 bytes and puts each block through ten rounds of scrambling. Watch one block below: each coloured cube is one byte.</p>
+        </div>
+
+        <figure class="scene" data-scene="aes" data-label="A 4 by 4 grid of coloured cubes, the AES state. Cubes flip colour, rows slide, columns twist, and a translucent key layer merges in.">
+          <div class="scene-extra">
+            <div class="row">
+              <button class="btn" type="button" data-action="round-prev" aria-label="Previous round">◂ Round</button>
+              <span class="pill mono" data-out="round" aria-live="polite">Round 1 of 10</span>
+              <button class="btn" type="button" data-action="round-next" aria-label="Next round">Round ▸</button>
+              <button class="btn accent" type="button" data-action="round-ff">Fast-forward all 10 rounds</button>
+              <button class="btn ghost" type="button" data-action="bytes" aria-pressed="false">Show byte values</button>
+            </div>
+            <p class="small" data-out="aes-io"></p>
+            <p class="small good-text" data-out="aes-check"></p>
+          </div>
+        </figure>
+
+        <div class="demo" id="aes-demo">
+          <h4>Try real AES in your browser</h4>
+          <p class="small">This uses your browser’s built-in cryptography (the Web Crypto API), the same code that protects your web traffic. Nothing is sent anywhere.</p>
+          <label for="aes-msg">Message</label>
+          <textarea id="aes-msg" rows="2">Meet me at the old bridge at nine.</textarea>
+          <div class="row">
+            <button class="btn accent" type="button" id="aes-enc">Encrypt with a new random key</button>
+            <button class="btn" type="button" id="aes-dec" disabled>Decrypt with the same key</button>
+            <button class="btn" type="button" id="aes-wrong" disabled>Try a different key</button>
+            <button class="btn" type="button" id="aes-tamper" disabled>Change one byte, then decrypt</button>
+          </div>
+          <dl class="readout stacked">
+            <div><dt>Key (256 bits, shown in hex)</dt><dd class="mono wrap" id="aes-key">–</dd></div>
+            <div><dt>Ciphertext</dt><dd class="mono wrap" id="aes-ct">–</dd></div>
+            <div><dt>Result</dt><dd id="aes-result" aria-live="polite">–</dd></div>
+          </dl>
+        </div>
+
+        <div class="prose">
+          <p><strong>In real life:</strong> AES protects your Wi-Fi, your phone’s storage, your laptop’s disk and the bulk of every secure web connection. Most modern chips have AES built into the hardware, so it’s extremely fast.</p>
+          <div class="callout warn">
+            <p><strong>But there’s a catch.</strong> Alice and Bob need the <em>same</em> key before they start. If they could meet in secret to swap it, they wouldn’t need encryption in the first place.</p>
+            <p>So how can two strangers on the internet agree a key while Eve listens to everything?</p>
+          </div>
+          <details class="deeper">
+            <summary>Go deeper</summary>
+            <p>AES comes in three key sizes: 128, 192 and 256 bits, using 10, 12 and 14 rounds. Each round does the four steps you saw: SubBytes (swap), ShiftRows (shift), MixColumns (mix, skipped in the last round) and AddRoundKey. One extra key layer is added before round 1.</p>
+            <p>The 3D scene uses a small teaching version of AES to get the exact byte values at every step. Your browser checks it: its final output is compared with the browser’s own AES, and the scene says whether they match.</p>
+            <p>The live demo uses AES-GCM, a “mode” that also detects tampering. One rule matters: never encrypt two messages with the same key and the same <span class="term" data-term="nonce">nonce</span>.</p>
+          </details>
+        </div>
+        <aside class="takeaway"><strong>The takeaway</strong> Symmetric encryption is fast and strong; its one problem is getting the same key to both people safely.</aside>
+      </article>
+
+      <!-- c) Key exchange -->
+      <article id="key-exchange" class="block" aria-labelledby="dh-h">
+        <div class="prose">
+          <p class="kicker">2c</p>
+          <h3 id="dh-h">Agreeing a key in public (key exchange)</h3>
+          <p class="analogy"><span class="analogy-tag">Analogy</span> Mixing paint is easy. Un-mixing it is practically impossible. That one-way-ness is the whole trick.</p>
+          <p>In 1976, Whitfield Diffie and Martin Hellman showed how two people can agree a secret while everyone watches. Here it is with paint.</p>
+        </div>
+        <figure class="scene" data-scene="dh" data-label="Coloured paint spheres. A public yellow is mixed with Alice's and Bob's secret colours; the mixtures are swapped across the middle, and both end with the same final colour while Eve collects only the mixtures.">
+          <div class="scene-extra">
+            <button class="btn" type="button" data-action="new-secrets">Pick new secret colours</button>
+          </div>
+        </figure>
+        <div class="prose">
+          <p><strong>In real life:</strong> a version of this <span class="term" data-term="key-exchange">key exchange</span> runs at the start of almost every secure web connection and messaging session, creating a fresh key each time.</p>
+          <details class="deeper">
+            <summary>Go deeper</summary>
+            <p>The real version uses numbers instead of paint. “Mixing” means multiplying a public number by itself a secret number of times, then keeping only the remainder after dividing by a huge prime. Doing that is fast; working backwards (the “discrete logarithm” problem) is believed to be extremely hard.</p>
+            <p>Modern systems use the same idea on <span class="term" data-term="elliptic-curve">elliptic curves</span>, which allows much smaller numbers. A large <span class="term" data-term="quantum-computer">quantum computer</span> could un-mix this paint, which is why new methods such as <span class="term" data-term="ml-kem">ML-KEM</span> are being added.</p>
+          </details>
+        </div>
+        <aside class="takeaway"><strong>The takeaway</strong> Two strangers can create a shared secret in full view of an eavesdropper, as long as the “mixing” is easy one way and hard to undo.</aside>
+      </article>
+
+      <!-- d) Public key -->
+      <article id="public-key" class="block" aria-labelledby="pk-h">
+        <div class="prose">
+          <p class="kicker">2d</p>
+          <h3 id="pk-h">Public &amp; private keys</h3>
+          <p class="analogy"><span class="analogy-tag">Analogy</span> An open padlock that anyone can snap shut, but only its owner can open. The padlock is the <span class="term" data-term="public-key">public key</span>; the key that opens it is the <span class="term" data-term="private-key">private key</span>.</p>
+        </div>
+        <figure class="scene" data-scene="padlock" data-label="A box and a golden padlock. Alice snaps the padlock shut; Eve's red key fails; Bob's green private key turns and the lock opens.">
+          <div class="scene-extra">
+            <div class="row">
+              <button class="btn" type="button" data-action="snap">Snap it shut</button>
+              <button class="btn" type="button" data-action="eve-key">Try Eve’s key</button>
+              <button class="btn" type="button" data-action="bob-key">Use Bob’s private key</button>
+              <button class="btn ghost" type="button" data-action="ec" aria-pressed="false">Show the maths: an elliptic curve</button>
+            </div>
+            <p class="small" data-out="ec-note" aria-live="polite" hidden></p>
+          </div>
+        </figure>
+        <div class="prose">
+          <p><strong>In real life:</strong> public keys let you send something to a person you’ve never met, and let websites prove who they are. The two classic systems are <span class="term" data-term="rsa">RSA</span> (1977) and <span class="term" data-term="elliptic-curve">elliptic-curve cryptography</span> (1985).</p>
+          <details class="deeper">
+            <summary>Go deeper</summary>
+            <p>RSA rests on one asymmetry: multiplying two huge prime numbers is easy, but splitting the result back into its primes is extremely hard. The public key contains the product; the private key depends on the primes.</p>
+            <p>The elliptic-curve view shows “adding” points on a curve: draw a line through two points, find where it hits the curve again, and flip it. Repeating this many times is fast. Given only the end point, working out how many times you repeated it is extremely hard, and that gap is the security.</p>
+            <p>Public-key operations are much slower than AES, so in practice they’re used to set up a shared key, and AES does the bulk of the work.</p>
+          </details>
+        </div>
+        <aside class="takeaway"><strong>The takeaway</strong> Public-key cryptography splits the key in two: one half you share with the world, one half you never let go.</aside>
+      </article>
+
+      <!-- e) Hashing -->
+      <article id="hashing" class="block" aria-labelledby="hash-h">
+        <div class="prose">
+          <p class="kicker">2e</p>
+          <h3 id="hash-h">Fingerprints for data (hashing)</h3>
+          <p class="analogy"><span class="analogy-tag">Analogy</span> A <span class="term" data-term="hash">hash</span> is a fingerprint for data. It’s small, it identifies its owner, and you can’t rebuild a person from their fingerprint.</p>
+        </div>
+        <figure class="scene" data-scene="hash" data-label="A funnel feeding a 16 by 16 field of bars, the 256 bits of a SHA-256 fingerprint. Changing one character flips about half the bars. A red return path is blocked.">
+        </figure>
+        <div class="demo" id="hash-demo">
+          <h4>Try it: a live SHA-256 fingerprint</h4>
+          <label for="hash-input">Type anything</label>
+          <div class="row">
+            <input id="hash-input" type="text" value="Meet me at 9" autocomplete="off" />
+            <button class="btn accent" type="button" id="hash-nudge">Change one letter</button>
+          </div>
+          <p class="out-label">Fingerprint (64 hex characters = 256 bits). Characters that just changed are highlighted:</p>
+          <p class="mono out hash-hex" id="hash-hex" aria-live="polite"></p>
+          <div class="hash-row">
+            <div class="bitgrid" id="bitgrid" role="img" aria-label="The 256 bits of the fingerprint as a grid of squares"></div>
+            <p id="hash-stats" class="small" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="prose">
+          <p><strong>In real life:</strong></p>
+          <ul>
+            <li><strong>Passwords.</strong> Good websites store a fingerprint of your password, not the password. They use deliberately slow hashes such as Argon2 or bcrypt, plus a random <span class="term" data-term="salt">salt</span>, so stolen fingerprints are hard to crack.</li>
+            <li><strong>File integrity.</strong> Download sites publish a file’s hash so you can check nothing was altered.</li>
+            <li><strong>Blockchains.</strong> Each block contains the hash of the one before, so rewriting history breaks the chain.</li>
+          </ul>
+          <details class="deeper">
+            <summary>Go deeper</summary>
+            <p>A good hash has three properties: you can’t run it backwards; you can’t find two inputs with the same output (a <span class="term" data-term="collision">collision</span>); and a tiny change in the input changes about half the output, the <span class="term" data-term="avalanche">avalanche effect</span>.</p>
+            <p>MD5 and SHA-1 failed the collision test and must not be used for security. SHA-256 (part of SHA-2) and SHA-3 are today’s standards. Quantum computers are not expected to seriously threaten them.</p>
+          </details>
+        </div>
+        <aside class="takeaway"><strong>The takeaway</strong> A hash turns any data into a short fingerprint that changes completely if anything changes, and can’t be turned back.</aside>
+      </article>
+
+      <!-- f) Signatures -->
+      <article id="signatures" class="block" aria-labelledby="sig-h">
+        <div class="prose">
+          <p class="kicker">2f</p>
+          <h3 id="sig-h">Digital signatures</h3>
+          <p class="analogy"><span class="analogy-tag">Analogy</span> A wax seal that only you can make, but anyone can check. A <span class="term" data-term="digital-signature">digital signature</span> is that seal, in maths.</p>
+        </div>
+        <figure class="scene" data-scene="signature" data-label="A document with a red wax seal. Alice stamps it; a light beam from Alice's public key verifies it green; Eve changes £10 to £1000 and the seal cracks and glows red.">
+        </figure>
+        <div class="demo" id="sig-demo">
+          <h4>Try real signatures (ECDSA, in your browser)</h4>
+          <label for="sig-msg">Alice’s document</label>
+          <textarea id="sig-msg" rows="2">I, Alice, promise to pay Bob £10 on Friday.</textarea>
+          <div class="row">
+            <button class="btn accent" type="button" id="sig-sign">Alice signs</button>
+            <button class="btn" type="button" id="sig-verify" disabled>Bob verifies</button>
+          </div>
+          <p class="small" id="sig-hint">After Alice signs, play Eve: edit the document above (try changing £10 to £1000), then ask Bob to verify.</p>
+          <dl class="readout stacked">
+            <div><dt>Signature</dt><dd class="mono wrap" id="sig-value">–</dd></div>
+            <div><dt>Bob’s check</dt><dd id="sig-result" aria-live="polite">–</dd></div>
+          </dl>
+        </div>
+        <div class="prose">
+          <p><strong>In real life:</strong> your phone checks a signature before installing any update. Websites prove their identity with signed <span class="term" data-term="certificate">certificates</span>. The chips in modern passports carry signed data so border officers can detect forgeries.</p>
+          <details class="deeper">
+            <summary>Go deeper</summary>
+            <p>In practice you sign the <em>hash</em> of the document, not the whole thing. Signing uses the private key; checking uses the public key. Common systems today are ECDSA and Ed25519.</p>
+            <p>Signatures need fresh <span class="term" data-term="randomness">randomness</span> each time. In 2010, a games console maker reused the same “random” number in its signatures, which let hackers work out the private key. Post-quantum replacements are <span class="term" data-term="ml-dsa">ML-DSA</span> and <span class="term" data-term="slh-dsa">SLH-DSA</span>.</p>
+          </details>
+        </div>
+        <aside class="takeaway"><strong>The takeaway</strong> A signature proves who wrote something and that nobody has changed a single character since.</aside>
+      </article>
+
+      <!-- g) TLS -->
+      <article id="tls" class="block" aria-labelledby="tls-h">
+        <div class="prose">
+          <p class="kicker">2g</p>
+          <h3 id="tls-h">Putting it together: the padlock in your browser</h3>
+          <p>When you open a website starting with <code>https://</code>, your browser and the site run a protocol called <span class="term" data-term="tls">TLS</span>. It uses every building block above, in about a tenth of a second.</p>
+        </div>
+        <div class="demo stepper" id="tls-stepper">
+          <svg id="tls-svg" viewBox="0 0 800 300" role="img" aria-labelledby="tls-step-text"></svg>
+          <div class="chips-row" aria-label="Building blocks used in this step">
+            <span class="block-chip" data-chip="kex">Key exchange</span>
+            <span class="block-chip" data-chip="sig">Signature</span>
+            <span class="block-chip" data-chip="hash">Hash</span>
+            <span class="block-chip" data-chip="sym">Symmetric encryption</span>
+          </div>
+          <p class="step-text" id="tls-step-text" aria-live="polite"></p>
+          <div class="row">
+            <button class="btn" type="button" id="tls-back">Back</button>
+            <span class="pill" id="tls-count"></span>
+            <button class="btn accent" type="button" id="tls-next">Next</button>
+          </div>
+        </div>
+        <aside class="takeaway"><strong>The takeaway</strong> The padlock is every building block working together: key exchange, signatures, hashes and fast symmetric encryption.</aside>
+      </article>
+    </section>
+
+    <!-- ============ 3. TIMELINE ============ -->
+    <section id="timeline" class="section" aria-labelledby="tl-h">
+      <div class="prose">
+        <p class="kicker">Part 3</p>
+        <h2 id="tl-h">A timeline of breakthroughs</h2>
+        <p class="lede">Nearly 4,000 years of attack and defence. Watch for the rhythm: a method is trusted, then <span class="broken-chip" aria-hidden="true">✗</span> broken, then replaced.</p>
+      </div>
+      <div class="tl-toolbar">
+        <div class="seg" role="group" aria-label="Timeline view">
+          <button class="btn" type="button" data-view="3d" aria-pressed="true">3D journey</button>
+          <button class="btn" type="button" data-view="list" aria-pressed="false">List</button>
+        </div>
+        <div class="filters" role="group" aria-label="Filter by era" id="tl-filters"></div>
+      </div>
+      <div class="tl3d-scroll" id="tl3d-wrap">
+        <div class="tl3d-sticky">
+          <figure class="scene tall" data-scene="timeline" data-label="Event cards floating along a spiral path through space, colour-coded by era. Broken methods are shown cracked.">
+            <div class="scene-extra">
+              <button class="btn ghost" type="button" data-action="open-event">Details</button>
+              <span class="small">Scroll, use Back/Next, or click a card.</span>
+            </div>
+          </figure>
+        </div>
+      </div>
+      <ol class="tl-list" id="tl-list" hidden></ol>
+      <dialog id="tl-dialog" aria-labelledby="tl-dialog-title">
+        <form method="dialog">
+          <p class="kicker" id="tl-dialog-meta"></p>
+          <h3 id="tl-dialog-title"></h3>
+          <p id="tl-dialog-desc"></p>
+          <p id="tl-dialog-details"></p>
+          <p class="why" id="tl-dialog-why"></p>
+          <p class="small muted" id="tl-dialog-verify"></p>
+          <button class="btn accent" value="close">Close</button>
+        </form>
+      </dialog>
+      <aside class="takeaway"><strong>The takeaway</strong> Every “unbreakable” method has eventually met its match; the designs that last are the ones attacked in public for years.</aside>
+    </section>
+
+    <!-- ============ 4. WHICH LOCK ============ -->
+    <section id="which-lock" class="section" aria-labelledby="wl-h">
+      <div class="prose">
+        <p class="kicker">Part 4</p>
+        <h2 id="wl-h">Which lock for which door?</h2>
+        <p class="lede">Different jobs need different tools. Pick a situation to see what experts recommend today, and what to avoid.</p>
+      </div>
+      <div class="seg center" role="group" aria-label="Scenario view">
+        <button class="btn" type="button" data-wl-view="cards" aria-pressed="true">Cards</button>
+        <button class="btn" type="button" data-wl-view="table" aria-pressed="false">Comparison table</button>
+      </div>
+      <div id="wl-cards" class="wl-cards">
+        <div class="wl-grid" id="wl-grid" role="list"></div>
+        <div class="wl-panel" id="wl-panel" aria-live="polite" tabindex="-1"></div>
+      </div>
+      <div id="wl-table-wrap" class="table-wrap" hidden>
+        <table class="wl-table">
+          <caption class="sr-only">Recommended cryptography by scenario</caption>
+          <thead><tr><th scope="col">Scenario</th><th scope="col">Use</th><th scope="col">Avoid</th><th scope="col">Quantum-safe?</th></tr></thead>
+          <tbody id="wl-tbody"></tbody>
+        </table>
+      </div>
+      <aside class="takeaway"><strong>The takeaway</strong> There’s no single best lock: match the tool to the job, and retire old tools on time.</aside>
+    </section>
+
+    <!-- ============ 5. RISKS ============ -->
+    <section id="risks" class="section" aria-labelledby="risk-h">
+      <div class="prose">
+        <p class="kicker">Part 5</p>
+        <h2 id="risk-h">How it goes wrong</h2>
+        <p class="lede">Security is a chain: it’s only as strong as its weakest link. And the maths is usually <em>not</em> the weak link.</p>
+      </div>
+      <div class="chain-wrap">
+        <svg id="chain" viewBox="0 0 1000 170" role="img" aria-label="A chain of ten links. The link labelled 'The maths' is thick and strong; the others, such as old algorithms, bugs, bad randomness and human error, are thinner and one is cracked."></svg>
+      </div>
+      <ol class="risk-grid" id="risk-grid">
+        <li class="risk"><h3>1. Outdated algorithms</h3><p><strong>Example:</strong> MD5, SHA-1 and DES were broken years ago but still turn up in old systems.</p><p class="lesson">Lesson: retire broken tools, even when nothing has gone wrong yet.</p></li>
+        <li class="risk"><h3>2. Implementation bugs</h3><p><strong>Example:</strong> Heartbleed (2014). A missing length check in OpenSSL let attackers read servers’ memory, including secret keys.</p><p class="lesson">Lesson: sound maths can still be wrapped in faulty code.</p></li>
+        <li class="risk"><h3>3. Bad randomness</h3><p><strong>Example:</strong> a 2006 change to Debian’s OpenSSL (found in 2008) left only about 32,768 possible keys. In 2010, a games console’s signatures reused one “random” number, exposing its signing key.</p><p class="lesson">Lesson: keys are only as unpredictable as the randomness behind them.</p></li>
+        <li class="risk"><h3>4. Key management &amp; human error</h3><p><strong>Example:</strong> keys left in public code repositories, lost backups, and phishing emails that simply ask for the password.</p><p class="lesson">Lesson: encryption can’t help if someone hands over the key.</p></li>
+        <li class="risk"><h3>5. Side channels</h3><p><strong>Example:</strong> researchers have recovered keys by measuring how long operations take, how much power a chip draws, even the sound a computer makes.</p><p class="lesson">Lesson: devices leak information beyond their outputs.</p></li>
+        <li class="risk"><h3>6. Backdoors &amp; policy pressure</h3><p><strong>Example:</strong> the Clipper Chip (1993); the Dual_EC_DRBG random-number standard (withdrawn 2014); recurring debates over “lawful access” to encrypted messages.</p><p class="lesson">Lesson: a door built for the good guys can be used by anyone who finds it.</p></li>
+        <li class="risk"><h3>7. Supply-chain compromise</h3><p><strong>Example:</strong> in 2024 a contributor to the widely used xz-utils library slipped in a hidden backdoor. An engineer spotted it by chance, before it reached most systems.</p><p class="lesson">Lesson: you inherit the security of everything you install.</p></li>
+        <li class="risk"><h3>8. “Rolling your own crypto”</h3><p><strong>Example:</strong> homemade ciphers in apps and devices are regularly broken within days of being examined.</p><p class="lesson">Lesson: use well-reviewed standards and libraries.</p></li>
+        <li class="risk"><h3>9. Harvest now, decrypt later</h3><p><strong>Example:</strong> traffic recorded today could be decrypted by a future quantum computer.</p><p class="lesson">Lesson: secrets with a long life need quantum-safe protection now.</p></li>
+        <li class="risk"><h3>10. Slow migration</h3><p><strong>Example:</strong> SHA-1 was shown to be weak in 2005; a real collision was published in 2017, and some systems used it for years after.</p><p class="lesson">Lesson: moving off old algorithms has historically taken 10–20 years. Start early.</p></li>
+      </ol>
+
+      <div class="demo quiz" id="quiz">
+        <h3>Risk meter: safe or risky?</h3>
+        <p class="small">Five quick situations. Make a call, get the explanation.</p>
+        <ol id="quiz-list" class="quiz-list"></ol>
+        <p id="quiz-score" class="quiz-score" aria-live="polite"></p>
+      </div>
+      <aside class="takeaway"><strong>The takeaway</strong> The maths rarely fails. People, code, randomness and slow upgrades do.</aside>
+    </section>
+
+    <!-- ============ 6. HISTORY'S PATTERN ============ -->
+    <section id="history" class="section" aria-labelledby="hist-h">
+      <div class="prose">
+        <p class="kicker">Part 6</p>
+        <h2 id="hist-h">How the field reacted to new technology</h2>
+        <p class="lede">The same four-step pattern repeats every time a new technology arrives. Step through it, then pick a wave.</p>
+      </div>
+      <div class="demo stepper" id="pattern">
+        <ol class="pattern-track" id="pattern-track">
+          <li data-stage="0"><span class="stage-name">New technology</span><span class="stage-text"></span></li>
+          <li data-stage="1"><span class="stage-name">New way to intercept</span><span class="stage-text"></span></li>
+          <li data-stage="2"><span class="stage-name">New cryptography</span><span class="stage-text"></span></li>
+          <li data-stage="3"><span class="stage-name">Eventual standard</span><span class="stage-text"></span></li>
+        </ol>
+        <p class="repeat-note" id="pattern-repeat" aria-hidden="true">…then the next technology arrives, and it starts again ↺</p>
+        <div class="row">
+          <button class="btn" type="button" id="pattern-back">Back</button>
+          <span class="pill" id="pattern-count" aria-live="polite"></span>
+          <button class="btn accent" type="button" id="pattern-next">Next</button>
+        </div>
+        <div class="wave-grid" id="wave-grid" role="group" aria-label="Choose a wave"></div>
+      </div>
+      <div class="prose">
+        <h3>The lessons</h3>
+        <ul class="lessons">
+          <li><strong>Cryptography usually lags.</strong> New technology spreads first; protection catches up later.</li>
+          <li><strong>Breaks usually come from implementation, not maths.</strong> Enigma fell partly to operator habits; Heartbleed was a coding slip.</li>
+          <li><strong>Public scrutiny beats secrecy.</strong> DES, AES, SHA-3 and the post-quantum standards were all tested in the open. Secret designs have a poor record.</li>
+          <li><strong>The access debate recurs.</strong> Governments have pushed for access with each new technology: export controls, the Clipper Chip, and today’s arguments over encrypted messaging.</li>
+        </ul>
+      </div>
+      <aside class="takeaway"><strong>The takeaway</strong> Each new technology opens a new way to listen in, and cryptography catches up, usually more slowly than it should.</aside>
+    </section>
+
+    <!-- ============ 7. FUTURE ============ -->
+    <section id="future" class="section" aria-labelledby="fut-h">
+      <div class="prose">
+        <p class="kicker">Part 7</p>
+        <h2 id="fut-h">The future: what new technologies will demand</h2>
+        <h3>Quantum computers</h3>
+        <p>A <span class="term" data-term="quantum-computer">quantum computer</span> isn’t just a faster computer. It works with <span class="term" data-term="qubit">qubits</span>, and for a few special problems it can take shortcuts no ordinary computer can.</p>
+        <p>Two of those problems are exactly the ones RSA and elliptic curves rely on. Today’s quantum computers are far too small and error-prone to break them, but nobody knows exactly when that will change.</p>
+      </div>
+      <figure class="scene" data-scene="quantum" data-label="A light switch for a classical bit, a sphere with an arrow for a qubit, and a shelf of algorithm tokens. When the quantum computer arrives, RSA and ECC shatter, AES-128 dents, the rest stand.">
+        <div class="scene-extra">
+          <button class="btn accent" type="button" data-action="quantum">Large quantum computer arrives</button>
+          <button class="btn ghost" type="button" data-action="reset-shelf">Rebuild the shelf</button>
+        </div>
+      </figure>
+      <div class="prose">
+        <p><strong>What’s threatened:</strong> RSA and elliptic-curve cryptography, which handle key exchange and signatures almost everywhere. <strong>What survives:</strong> AES-256 and SHA-2/SHA-3, which a quantum computer only weakens a little (<span class="term" data-term="grover">Grover’s algorithm</span>), so bigger sizes keep them safe.</p>
+
+        <h3>Post-quantum cryptography</h3>
+        <p><span class="term" data-term="post-quantum">Post-quantum cryptography</span> runs on ordinary computers but rests on puzzles quantum computers aren’t known to crack. NIST published the first standards in August 2024. The main family is built on <span class="term" data-term="lattice">lattices</span>: a “find the nearest point” puzzle.</p>
+      </div>
+      <figure class="scene" data-scene="lattice" data-label="A 3D grid of lattice points with basis arrows and an orange target. A line shows the rounding guess, green when correct and red when wrong. A dimensions slider fills the space with fog.">
+        <div class="scene-extra">
+          <div class="row">
+            <button class="btn" type="button" data-action="basis" aria-pressed="false">Switch to bad arrows</button>
+            <button class="btn" type="button" data-action="target">New target</button>
+          </div>
+          <div class="row">
+            <label class="inline-label" for="dims">Dimensions: <output class="mono" data-out="dim">3</output></label>
+            <input id="dims" type="range" min="0" max="4" step="1" value="1" data-action="dims" aria-valuetext="3 dimensions" />
+          </div>
+          <p class="small" data-out="count" aria-live="polite"></p>
+        </div>
+      </figure>
+      <div class="prose">
+        <p>A second family relies only on hashes, which we already trust. Hash-based signatures (<span class="term" data-term="slh-dsa">SLH-DSA</span>, LMS, XMSS) build a <span class="term" data-term="merkle-tree">tree of fingerprints</span> that rolls up to one root. Click a leaf to sign with it.</p>
+      </div>
+      <figure class="scene" data-scene="merkle" data-label="A tree of eight leaf keys hashed in pairs up to a single root, the public key. Signing with a leaf lights up its authentication path; the used leaf is greyed out.">
+        <div class="scene-extra">
+          <div class="leaf-buttons" role="group" aria-label="Sign with a one-time key"></div>
+          <div class="row">
+            <p class="small" data-out="merkle-status" aria-live="polite">All 8 keys unused.</p>
+            <button class="btn ghost" type="button" data-action="reset-tree">New tree</button>
+          </div>
+        </div>
+      </figure>
+      <div class="prose">
+        <h3>Hybrid: old and new together</h3>
+        <p>New maths needs years of attack before it’s fully trusted. In 2022, one promising candidate, SIKE, was broken on a single laptop. So the first deployments are <span class="term" data-term="hybrid">hybrid</span>: a classic key exchange and a post-quantum one run side by side, and an attacker must break both.</p>
+
+        <h3>Crypto-agility</h3>
+        <p>Moving off old algorithms has historically taken 10–20 years. <span class="term" data-term="crypto-agility">Crypto-agility</span> means building systems so the cryptography can be swapped like a part, not rebuilt like a foundation.</p>
+
+        <h3>AI</h3>
+        <p>AI cuts both ways. It can help attackers find bugs faster, and help defenders audit code at scale. Cryptography is also needed to protect AI models and their training data, and to prove content is authentic: signed “content credentials” show where a photo or video came from, while watermarking tries to mark AI-generated content.</p>
+
+        <h3>Computing on data you can’t see</h3>
+        <p><span class="term" data-term="homomorphic">Homomorphic encryption</span> lets a server compute on data that stays encrypted. <span class="term" data-term="zkp">Zero-knowledge proofs</span> prove a fact (“I’m over 18”) without revealing anything else. <span class="term" data-term="mpc">Multi-party computation</span> lets organisations compute a joint answer without sharing their raw data.</p>
+
+        <h3>Tiny devices, long lives</h3>
+        <p>Cars, satellites, medical implants and smart meters may stay in service for decades. They need lightweight cryptography (NIST standardised Ascon in 2025) and a safe way to update it over their whole lifetime.</p>
+
+        <h3>Digital identity and passports</h3>
+        <p>Digital IDs, e-passports and product passports (such as the EU’s battery passport) all rely on signatures to prove a record is genuine as it moves across borders and supply chains. Those signatures will need post-quantum upgrades too.</p>
+
+        <h3>What we need</h3>
+      </div>
+      <ul class="checklist" id="checklist">
+        <li><label><input type="checkbox" /> <span><strong>Inventory</strong> where cryptography is used, in every system and supplier.</span></label></li>
+        <li><label><input type="checkbox" /> <span><strong>Prioritise long-lived data</strong> that must stay secret for 10+ years.</span></label></li>
+        <li><label><input type="checkbox" /> <span><strong>Adopt the post-quantum standards</strong> (ML-KEM, ML-DSA, SLH-DSA), starting with hybrids.</span></label></li>
+        <li><label><input type="checkbox" /> <span><strong>Design for agility</strong> so the next swap is quick.</span></label></li>
+        <li><label><input type="checkbox" /> <span><strong>Fund open review</strong> of the code and maths everyone depends on.</span></label></li>
+        <li><label><input type="checkbox" /> <span><strong>Train people</strong>: the weakest link is rarely the algorithm.</span></label></li>
+      </ul>
+      <p class="checklist-score small" id="checklist-score" aria-live="polite"></p>
+      <aside class="takeaway"><strong>The takeaway</strong> The next decade’s job is migration: moving the world’s locks to quantum-safe designs, and making the next move easier.</aside>
+    </section>
+
+    <!-- ============ 8. GLOSSARY & SOURCES ============ -->
+    <section id="glossary" class="section" aria-labelledby="gl-h">
+      <div class="prose">
+        <p class="kicker">Part 8</p>
+        <h2 id="gl-h">Glossary</h2>
+        <p>Every underlined term on this page, in plain English.</p>
+        <dl class="glossary" id="glossary-list"></dl>
+
+        <h2 id="sources">Learn more: primary sources</h2>
+        <ul class="sources">
+          <li><a href="https://csrc.nist.gov/projects/post-quantum-cryptography">NIST: Post-Quantum Cryptography project</a></li>
+          <li>NIST standards: <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203 (ML-KEM)</a>, <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204 (ML-DSA)</a>, <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205 (SLH-DSA)</a></li>
+          <li><a href="https://csrc.nist.gov/pubs/ir/8547/final">NIST IR 8547: Transition to Post-Quantum Cryptography Standards</a> (the 2030 / 2035 dates)</li>
+          <li><a href="https://www.nist.gov/news-events/news/2025/03/nist-selects-hqc-fifth-algorithm-post-quantum-encryption">NIST: HQC selected as a backup algorithm (March 2025)</a></li>
+          <li><a href="https://csrc.nist.gov/pubs/fips/197/final">FIPS 197: AES</a> · <a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final">FIPS 180-4: SHA-2</a> · <a href="https://csrc.nist.gov/pubs/fips/202/final">FIPS 202: SHA-3</a></li>
+          <li><a href="https://csrc.nist.gov/pubs/sp/800/232/final">NIST SP 800-232: Ascon lightweight cryptography</a> · <a href="https://csrc.nist.gov/pubs/sp/800/208/final">SP 800-208: LMS/XMSS hash-based signatures</a></li>
+          <li>IETF: <a href="https://www.rfc-editor.org/rfc/rfc8446">RFC 8446 (TLS 1.3)</a>, <a href="https://www.rfc-editor.org/rfc/rfc9106">RFC 9106 (Argon2)</a>, <a href="https://www.rfc-editor.org/rfc/rfc8032">RFC 8032 (Ed25519)</a></li>
+          <li><a href="https://www.w3.org/TR/WebCryptoAPI/">W3C: Web Cryptography API</a> (used by the live demos)</li>
+          <li><a href="https://signal.org/docs/">Signal protocol documentation</a> · <a href="https://signal.org/blog/pqxdh/">Signal: PQXDH post-quantum upgrade</a></li>
+          <li><a href="https://security.googleblog.com/2017/02/announcing-first-sha1-collision.html">Google Security Blog: the first SHA-1 collision (2017)</a></li>
+          <li><a href="https://eprint.iacr.org/2022/975">Castryck &amp; Decru: the attack on SIKE (2022)</a></li>
+          <li>Vulnerability records: <a href="https://nvd.nist.gov/vuln/detail/CVE-2014-0160">Heartbleed</a>, <a href="https://nvd.nist.gov/vuln/detail/CVE-2008-0166">Debian OpenSSL</a>, <a href="https://nvd.nist.gov/vuln/detail/CVE-2024-3094">xz-utils</a></li>
+          <li><a href="https://bitcoin.org/bitcoin.pdf">The Bitcoin whitepaper (2008)</a></li>
+          <li><a href="https://www.eff.org/">Electronic Frontier Foundation</a> (Deep Crack, digital rights)</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="prose">
+      <p>An educational explainer. All visuals are generated in code; live demos use your browser’s built-in Web Crypto API and nothing leaves your device.</p>
+      <p class="small">Dates are checked against primary sources where possible. Approximate dates are marked with “~”; notes on how each date was checked live in <code>data/timeline.json</code>.</p>
+    </div>
+  </footer>
+
+  <div class="term-tip" id="term-tip" role="tooltip" hidden></div>
+</body>
+</html>
