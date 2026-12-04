@@ -89,7 +89,7 @@ export function build(stage, ui) {
   const fAlice = figure('alice', 0.4);
   fAlice.position.set(-3.9, -0.9, -0.6);
   const fEve = figure('eve', 0.4);
-  fEve.position.set(-1.9, -1.25, 2.7);
+  fEve.position.set(2.0, -0.75, 2.3);
   lockGroup.add(fBob, fAlice, fEve);
   const T = {
     pub: stage.label('Bob’s public padlock: free copies for anyone', { className: 'tag bob', position: [0, 1.8, 0] }),
@@ -253,7 +253,7 @@ export function build(stage, ui) {
     ui.root.classList.toggle('is-ec', ecMode);
     if (ecNote) ecNote.hidden = !ecMode;
     if (ecMode) stage.setHome([0.4, 0.2, 9.5], [0.3, 0, 0]);
-    else stage.setHome(options.camera, options.target);
+    else stage.clearHome();
   });
 
   // Click the padlock to snap it shut.

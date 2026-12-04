@@ -6,7 +6,7 @@
 import { THREE, PAL, canvasTexture, glow } from '../lib/stage.js';
 import { ease, clamp, roundRect } from '../lib/util.js';
 
-export const options = { camera: [0, 0, 6], target: [0, 0, 0], minDistance: 1 };
+export const options = { camera: [0, 0, 6], target: [0, 0, 0], minDistance: 1, intro: false, dust: false };
 
 function wrap(g, text, x, y, maxW, lh) {
   const words = text.split(' ');
@@ -133,7 +133,7 @@ export function build(stage, ui, ctx) {
     const k1 = Math.min(k0 + 1, events.length - 1);
     const u = ease(clamp(f - k0));
     const card = cards[k0].pos.clone().lerp(cards[k1].pos, u);
-    const camPos = new THREE.Vector3(card.x * 0.35, card.y * 0.35, card.z + 4.2);
+    const camPos = new THREE.Vector3(card.x * 0.35, card.y * 0.35, card.z + 5.4);
     return { camPos, card };
   };
 
@@ -151,8 +151,12 @@ export function build(stage, ui, ctx) {
     cards.forEach((c, k) => {
       const match = filter === 'all' || c.ev.category === filter;
       const focus = k === i ? 1 : 0.55;
-      c.mesh.material.opacity = match ? focus + (1 - focus) * 0.4 : 0.08;
-      c.edge.material.opacity = match ? (k === i ? 0.8 : 0.25) : 0.03;
+      // cards the camera is flying past fade out instead of filling the view
+      const ahead = camPos.z - c.pos.z;
+      const near = clamp((ahead - 3.0) / 2);
+      c.mesh.material.opacity = (match ? focus + (1 - focus) * 0.4 : 0.08) * near;
+      c.edge.material.opacity = (match ? (k === i ? 0.8 : 0.25) : 0.03) * near;
+      c.mesh.visible = c.edge.visible = near > 0.01;
     });
     if (openBtn) openBtn.textContent = `Details: ${events[i].year}, ${events[i].title}`;
   }

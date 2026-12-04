@@ -3,7 +3,7 @@
 // a shelf of algorithm tokens. "Large quantum computer arrives": RSA and
 // ECC shatter (Shor), AES-128 is dented (Grover), the rest stand.
 
-import { THREE, PAL, glow, glossy, roundedBox, canvasTexture } from '../lib/stage.js';
+import { THREE, PAL, glow, glossy, roundedBox, canvasTexture, FX } from '../lib/stage.js';
 import { seg, ease, mulberry32, textCanvas } from '../lib/util.js';
 
 export const options = { camera: [0, 1.4, 12.5], target: [0, 0.4, 0] };
@@ -111,7 +111,7 @@ export function build(stage, ui) {
     // bit: flips between 0 and 1
     const on = i === 0 ? Math.floor(p * 4) % 2 === 1 : true;
     lever.rotation.z = on ? -0.5 : 0.5;
-    bulb.material.color.set(on ? PAL.accent : 0x3a3f55);
+    bulb.material.color.set(on ? PAL.accent : 0x3a3f55).multiplyScalar(on ? FX.boost : 1);
     bitTag.element.textContent = on ? 'ON = 1' : 'OFF = 0';
 
     if (i === 0) setArrow(0, 0);

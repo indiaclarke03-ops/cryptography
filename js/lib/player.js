@@ -21,6 +21,7 @@ export class Player {
     this.stopAt = null;
     this.lastCaption = null;
     this.bind();
+    this.buildDots();
     this.render();
   }
 
@@ -37,6 +38,22 @@ export class Player {
       this.pause();
       this.seek((scrub.value / 1000) * this.n);
     };
+  }
+
+  buildDots() {
+    const wrap = this.ui.dots;
+    if (!wrap) return;
+    wrap.replaceChildren();
+    this.dots = this.steps.map((_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'step-dot';
+      b.setAttribute('aria-label', `Step ${i + 1}`);
+      b.addEventListener('click', () => this.playStep(i));
+      wrap.append(b);
+      return b;
+    });
+    wrap.hidden = this.steps.length > 12; // long sequences use the scrub bar
   }
 
   /** Index of the step currently animating (or just finished). */
@@ -143,6 +160,17 @@ export class Player {
     if (text !== this.lastCaption) {
       caption.textContent = text;
       this.lastCaption = text;
+      caption.classList.remove('cap-in');
+      void caption.offsetWidth; // restart the fade-in
+      caption.classList.add('cap-in');
     }
+    this.dots?.forEach((d, k) => {
+      const state = k < i ? 'done' : k === i ? 'current' : '';
+      if (d.dataset.state !== state) {
+        d.dataset.state = state;
+        if (state === 'current') d.setAttribute('aria-current', 'step');
+        else d.removeAttribute('aria-current');
+      }
+    });
   }
 }

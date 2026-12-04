@@ -3,10 +3,11 @@
 // With encryption on, the readable card turns into a shimmering cube of
 // noise for the journey, and Eve only ever sees noise.
 
-import { THREE, PAL, glossy, glow, figure, canvasTexture, PolylineCurve } from '../lib/stage.js';
+import { THREE, PAL, glossy, glow, figure, canvasTexture, PolylineCurve, revealTube } from '../lib/stage.js';
 import { seg, ease, textCanvas, noiseString } from '../lib/util.js';
 
-export const options = { camera: [0, 1.2, 9.2], target: [0, 0.4, 0] };
+// On wide screens the globe sits right of centre, leaving room for the title.
+export const options = { camera: [0, 1.2, 9.2], target: [0, 0.4, 0], wide: { camera: [-2.4, 1.0, 10.6], target: [-2.4, 0.3, 0] } };
 
 const MESSAGE = 'MEET AT 9';
 const R = 2.6;
@@ -41,6 +42,29 @@ export function build(stage, ui) {
   const lineGeo = new THREE.BufferGeometry();
   lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePos, 3));
   scene.add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({ color: PAL.faint, transparent: true, opacity: 0.8 })));
+
+  // Ambient traffic: little pulses of light racing along the links.
+  const edges = [];
+  for (let k = 0; k < linePos.length; k += 6) edges.push([new THREE.Vector3(linePos[k], linePos[k + 1], linePos[k + 2]), new THREE.Vector3(linePos[k + 3], linePos[k + 4], linePos[k + 5])]);
+  const PULSES = 26;
+  const pulseMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 8, 6), glow(0x8fd0ff), PULSES);
+  const pulses = Array.from({ length: PULSES }, () => ({ e: edges[Math.floor(Math.random() * edges.length)], t: Math.random(), v: 0.6 + Math.random() * 0.9 }));
+  scene.add(pulseMesh);
+  const pv = new THREE.Vector3();
+  const pm = new THREE.Matrix4();
+  const tickPulses = (dt) => {
+    pulses.forEach((pl, k) => {
+      pl.t += dt * pl.v;
+      if (pl.t > 1) {
+        pl.t = 0;
+        pl.e = edges[Math.floor(Math.random() * edges.length)];
+      }
+      pv.lerpVectors(pl.e[0], pl.e[1], pl.t);
+      const s = Math.sin(Math.PI * pl.t);
+      pulseMesh.setMatrixAt(k, pm.makeScale(s, s, s).setPosition(pv));
+    });
+    pulseMesh.instanceMatrix.needsUpdate = true;
+  };
 
   const core = new THREE.Mesh(new THREE.SphereGeometry(R * 0.97, 48, 32), new THREE.MeshStandardMaterial({ color: 0x141b36, roughness: 0.9, transparent: true, opacity: 0.55 }));
   scene.add(core);
@@ -82,6 +106,9 @@ export function build(stage, ui) {
   const curve = new PolylineCurve(route);
   const trail = new THREE.Mesh(new THREE.TubeGeometry(curve, 240, 0.012, 6, false), glow(PAL.dim, 0.7));
   scene.add(trail);
+  // the part of the route already travelled glows behind the packet
+  const lit = revealTube(route.map((p) => p.clone().multiplyScalar(1.0)), { radius: 0.022, color: 0xffc36b, segs: 480 });
+  scene.add(lit);
 
   // --- the packet: a readable card, and a scrambled cube ---
   const packet = new THREE.Group();
@@ -167,6 +194,8 @@ export function build(stage, ui) {
       eveSaw = true;
     }
     setPacket(u, s, appear);
+    lit.reveal(u);
+    lit.material.color.set(encrypted ? 0xffc36b : 0xff8aa0).multiplyScalar(1.6);
     if (beam.visible) {
       const a = eve.position.clone();
       beamGeo.setFromPoints([a, packet.position.clone()]);
@@ -199,6 +228,7 @@ export function build(stage, ui) {
       player = p;
     },
     tick(dt, t) {
+      tickPulses(dt);
       cube.rotation.x += dt * 0.9;
       cube.rotation.y += dt * 1.3;
       halo.scale.setScalar(1 + 0.08 * Math.sin(t * 4));

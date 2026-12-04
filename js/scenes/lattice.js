@@ -4,7 +4,7 @@
 // nearest point; with a bad (long, skewed) basis for the SAME lattice it
 // lands far away. A dimensions slider shows why high dimensions are hard.
 
-import { THREE, PAL, glow, glossy } from '../lib/stage.js';
+import { THREE, PAL, glow, glossy, FX } from '../lib/stage.js';
 import { seg, ease, mulberry32 } from '../lib/util.js';
 
 export const options = { camera: [5.2, 3.6, 7.4], target: [0, 0, 0] };
@@ -50,7 +50,7 @@ export function build(stage, ui) {
 
   const pts = [];
   for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) for (let k = -3; k <= 3; k++) pts.push({ c: [i, j, k], p: combo(G, [i, j, k]) });
-  const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06, 12, 8), glossy(0xc6d2ff, { emissive: 0x3b4a88, emissiveIntensity: 0.6 }), pts.length);
+  const dots = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06, 12, 8), glossy(0x8d9fe0, { emissive: 0x1c2858, emissiveIntensity: 0.5, envMapIntensity: 0.5 }), pts.length);
   scene.add(dots);
   const m4 = new THREE.Matrix4();
 
@@ -167,7 +167,7 @@ export function build(stage, ui) {
     guessRing.visible = guessLine.visible = gTag.visible = showGuess;
     nearRing.visible = showGuess && !ok && (i > 2 || p > 0.8);
     const color = ok ? PAL.good : PAL.bad;
-    guessRing.material.color.set(color);
+    guessRing.material.color.set(color).multiplyScalar(FX.boost);
     guessLine.material.color.set(color);
     guessRing.position.copy(g);
     guessRing.lookAt(stage.camera.position);
@@ -228,7 +228,7 @@ export function build(stage, ui) {
     slider.setAttribute('aria-valuetext', `${DIMS[dimIdx]} dimensions`);
     nearest = nearestPoint();
     if (DIMS[dimIdx] === 2) stage.setHome([0.4, 0.6, 8.6], [0, 0, 0]);
-    else stage.setHome(options.camera, options.target);
+    else stage.clearHome();
     player.seek(4);
   });
 
