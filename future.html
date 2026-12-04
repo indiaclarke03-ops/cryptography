@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The future · Cryptography, Explained</title>
+  <meta name="description" content="An interactive, visual explainer of cryptography for people with no technical background: ciphers, keys, hashing, signatures, the history of codebreaking and the post-quantum future." />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e1326'/%3E%3Cpath d='M11 14v-3a5 5 0 0 1 10 0v3' fill='none' stroke='%23f5b13d' stroke-width='2.5'/%3E%3Crect x='8' y='14' width='16' height='12' rx='3' fill='%23f5b13d'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-page="future">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html" aria-label="Cryptography, Explained: home">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0e1326"/><path d="M11 14v-3a5 5 0 0 1 10 0v3" fill="none" stroke="#f5b13d" stroke-width="2.5"/><rect x="8" y="14" width="16" height="12" rx="3" fill="#f5b13d"/></svg>
+        <span>Cryptography, Explained</span>
+      </a>
+      <nav aria-label="Sections">
+        <ul>
+          <li><a href="index.html">Why</a></li>
+          <li><a href="building-blocks.html">Building blocks</a></li>
+          <li><a href="timeline.html">Timeline</a></li>
+          <li><a href="which-lock.html">Which lock?</a></li>
+          <li><a href="risks.html">Risks</a></li>
+          <li><a href="history.html">History’s pattern</a></li>
+          <li><a href="future.html" aria-current="page">Future</a></li>
+          <li><a href="glossary.html">Glossary</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+  </header>
+
+  <main id="main">
+    <section id="future" class="section" aria-labelledby="fut-h">
+      <div class="prose">
+        <p class="kicker">Part 7</p>
+        <h2 id="fut-h">The future: what new technologies will demand</h2>
+        <h3>Quantum computers</h3>
+        <p>A <span class="term" data-term="quantum-computer">quantum computer</span> isn’t just a faster computer. It works with <span class="term" data-term="qubit">qubits</span>, and for a few special problems it can take shortcuts no ordinary computer can.</p>
+        <p>Two of those problems are exactly the ones RSA and elliptic curves rely on. Today’s quantum computers are far too small and error-prone to break them, but nobody knows exactly when that will change.</p>
+      </div>
+      <figure class="scene" data-scene="quantum" data-label="A light switch for a classical bit, a sphere with an arrow for a qubit, and a shelf of algorithm tokens. When the quantum computer arrives, RSA and ECC shatter, AES-128 dents, the rest stand.">
+        <div class="scene-extra">
+          <button class="btn accent" type="button" data-action="quantum">Large quantum computer arrives</button>
+          <button class="btn ghost" type="button" data-action="reset-shelf">Rebuild the shelf</button>
+        </div>
+      </figure>
+      <div class="prose">
+        <p><strong>What’s threatened:</strong> RSA and elliptic-curve cryptography, which handle key exchange and signatures almost everywhere. <strong>What survives:</strong> AES-256 and SHA-2/SHA-3, which a quantum computer only weakens a little (<span class="term" data-term="grover">Grover’s algorithm</span>), so bigger sizes keep them safe.</p>
+
+        <h3>Post-quantum cryptography</h3>
+        <p><span class="term" data-term="post-quantum">Post-quantum cryptography</span> runs on ordinary computers but rests on puzzles quantum computers aren’t known to crack. NIST published the first standards in August 2024. The main family is built on <span class="term" data-term="lattice">lattices</span>: a “find the nearest point” puzzle.</p>
+      </div>
+      <figure class="scene" data-scene="lattice" data-label="A 3D grid of lattice points with basis arrows and an orange target. A line shows the rounding guess, green when correct and red when wrong. A dimensions slider fills the space with fog.">
+        <div class="scene-extra">
+          <div class="row">
+            <button class="btn" type="button" data-action="basis" aria-pressed="false">Switch to bad arrows</button>
+            <button class="btn" type="button" data-action="target">New target</button>
+          </div>
+          <div class="row">
+            <label class="inline-label" for="dims">Dimensions: <output class="mono" data-out="dim">3</output></label>
+            <input id="dims" type="range" min="0" max="4" step="1" value="1" data-action="dims" aria-valuetext="3 dimensions" />
+          </div>
+          <p class="small" data-out="count" aria-live="polite"></p>
+        </div>
+      </figure>
+      <div class="prose">
+        <p>A second family relies only on hashes, which we already trust. Hash-based signatures (<span class="term" data-term="slh-dsa">SLH-DSA</span>, LMS, XMSS) build a <span class="term" data-term="merkle-tree">tree of fingerprints</span> that rolls up to one root. Click a leaf to sign with it.</p>
+      </div>
+      <figure class="scene" data-scene="merkle" data-label="A tree of eight leaf keys hashed in pairs up to a single root, the public key. Signing with a leaf lights up its authentication path; the used leaf is greyed out.">
+        <div class="scene-extra">
+          <div class="leaf-buttons" role="group" aria-label="Sign with a one-time key"></div>
+          <div class="row">
+            <p class="small" data-out="merkle-status" aria-live="polite">All 8 keys unused.</p>
+            <button class="btn ghost" type="button" data-action="reset-tree">New tree</button>
+          </div>
+        </div>
+      </figure>
+      <div class="prose">
+        <h3>Hybrid: old and new together</h3>
+        <p>New maths needs years of attack before it’s fully trusted. In 2022, one promising candidate, SIKE, was broken on a single laptop. So the first deployments are <span class="term" data-term="hybrid">hybrid</span>: a classic key exchange and a post-quantum one run side by side, and an attacker must break both.</p>
+
+        <h3>Crypto-agility</h3>
+        <p>Moving off old algorithms has historically taken 10–20 years. <span class="term" data-term="crypto-agility">Crypto-agility</span> means building systems so the cryptography can be swapped like a part, not rebuilt like a foundation.</p>
+
+        <h3>AI</h3>
+        <p>AI cuts both ways. It can help attackers find bugs faster, and help defenders audit code at scale. Cryptography is also needed to protect AI models and their training data, and to prove content is authentic: signed “content credentials” show where a photo or video came from, while watermarking tries to mark AI-generated content.</p>
+
+        <h3>Computing on data you can’t see</h3>
+        <p><span class="term" data-term="homomorphic">Homomorphic encryption</span> lets a server compute on data that stays encrypted. <span class="term" data-term="zkp">Zero-knowledge proofs</span> prove a fact (“I’m over 18”) without revealing anything else. <span class="term" data-term="mpc">Multi-party computation</span> lets organisations compute a joint answer without sharing their raw data.</p>
+
+        <h3>Tiny devices, long lives</h3>
+        <p>Cars, satellites, medical implants and smart meters may stay in service for decades. They need lightweight cryptography (NIST standardised Ascon in 2025) and a safe way to update it over their whole lifetime.</p>
+
+        <h3>Digital identity and passports</h3>
+        <p>Digital IDs, e-passports and product passports (such as the EU’s battery passport) all rely on signatures to prove a record is genuine as it moves across borders and supply chains. Those signatures will need post-quantum upgrades too.</p>
+
+        <h3>What we need</h3>
+      </div>
+      <ul class="checklist" id="checklist">
+        <li><label><input type="checkbox" /> <span><strong>Inventory</strong> where cryptography is used, in every system and supplier.</span></label></li>
+        <li><label><input type="checkbox" /> <span><strong>Prioritise long-lived data</strong> that must stay secret for 10+ years.</span></label></li>
+        <li><label><input type="checkbox" /> <span><strong>Adopt the post-quantum standards</strong> (ML-KEM, ML-DSA, SLH-DSA), starting with hybrids.</span></label></li>
+        <li><label><input type="checkbox" /> <span><strong>Design for agility</strong> so the next swap is quick.</span></label></li>
+        <li><label><input type="checkbox" /> <span><strong>Fund open review</strong> of the code and maths everyone depends on.</span></label></li>
+        <li><label><input type="checkbox" /> <span><strong>Train people</strong>: the weakest link is rarely the algorithm.</span></label></li>
+      </ul>
+      <p class="checklist-score small" id="checklist-score" aria-live="polite"></p>
+      <aside class="takeaway"><strong>The takeaway</strong> The next decade’s job is migration: moving the world’s locks to quantum-safe designs, and making the next move easier.</aside>
+    </section>
+    <nav class="pager" aria-label="Chapters">
+      <a class="pager-prev" href="history.html"><span>Previous</span>How the field reacted to new technology</a>
+      <a class="pager-next" href="glossary.html"><span>Next chapter</span>Glossary and sources</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="prose">
+      <p>An educational explainer. All visuals are generated in code; live demos use your browser’s built-in Web Crypto API and nothing leaves your device.</p>
+      <p class="small">Dates are checked against primary sources where possible. Approximate dates are marked with “~”; notes on how each date was checked live in <code>data/timeline.json</code>.</p>
+    </div>
+  </footer>
+
+  <div class="term-tip" id="term-tip" role="tooltip" hidden></div>
+</body>
+</html>

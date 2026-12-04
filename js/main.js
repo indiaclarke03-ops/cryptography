@@ -34,22 +34,12 @@ function setupNav() {
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-  const links = new Map($$('.site-nav nav a').map((a) => [a.getAttribute('href').slice(1), a]));
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        links.forEach((a) => a.classList.remove('active'));
-        const a = links.get(e.target.id);
-        if (a) {
-          a.classList.add('active');
-          a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-        }
-      });
-    },
-    { rootMargin: '-45% 0px -50% 0px' }
-  );
-  $$('main > section').forEach((s) => io.observe(s));
+  // Show the current chapter's link in the (horizontally scrollable) nav.
+  // Scroll only the nav strip itself: scrollIntoView() would also scroll
+  // the page, which fought the reader's own scrolling.
+  const nav = $('.site-nav nav');
+  const cur = $('.site-nav nav a[aria-current="page"]');
+  if (nav && cur) nav.scrollLeft = Math.max(0, cur.offsetLeft - nav.clientWidth / 2 + cur.offsetWidth / 2);
 }
 
 /* ============================================================
@@ -107,6 +97,7 @@ async function setupGlossary() {
   window.addEventListener('scroll', () => current && hide(), { passive: true });
 
   const list = $('#glossary-list');
+  if (!list) return;
   Object.entries(terms)
     .sort((a, b) => a[1].term.localeCompare(b[1].term))
     .forEach(([id, t]) => list.append(el('dt', { id: `g-${id}`, text: t.term }), el('dd', { text: t.def })));
@@ -125,7 +116,7 @@ const ctx = {};
 function setupScenes() {
   $$('figure.scene').forEach((fig) => {
     const name = fig.dataset.scene;
-    const stageEl = el('div', { class: 'scene-stage', role: 'img', 'aria-label': fig.dataset.label || '' });
+    const stageEl = el('div', { class: 'scene-stage', role: 'img', tabindex: '0', 'aria-label': `${fig.dataset.label || ''} Press Space to play or pause, and the arrow keys to step.` });
     const ui = el('div', { class: 'scene-ui' });
     const caption = el('p', { class: 'scene-caption', 'aria-live': 'polite' });
     const prevBtn = el('button', { class: 'btn', type: 'button', text: 'Back', 'aria-label': 'Previous step' });
@@ -134,13 +125,33 @@ function setupScenes() {
     const scrub = el('input', { type: 'range', min: '0', max: '1000', value: '0', 'aria-label': 'Scrub through the animation' });
     const stepLabel = el('span', { class: 'step-label' });
     const resetBtn = el('button', { class: 'btn ghost', type: 'button', text: 'Reset view' });
-    const controls = el('div', { class: 'scene-controls', role: 'group', 'aria-label': 'Animation controls' }, prevBtn, playBtn, nextBtn, scrub, stepLabel, resetBtn);
+    const dots = el('div', { class: 'step-dots', role: 'group', 'aria-label': 'Jump to a step' });
+    const fsBtn = document.fullscreenEnabled ? el('button', { class: 'btn ghost fs-btn', type: 'button', text: 'Full screen', 'aria-pressed': 'false' }) : null;
+    const controls = el('div', { class: 'scene-controls', role: 'group', 'aria-label': 'Animation controls' }, prevBtn, playBtn, nextBtn, dots, stepLabel, scrub, resetBtn, fsBtn);
+    fsBtn?.addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : fig.requestFullscreen?.()));
+    document.addEventListener('fullscreenchange', () => {
+      const on = document.fullscreenElement === fig;
+      fig.classList.toggle('is-fullscreen', on);
+      if (fsBtn) {
+        fsBtn.textContent = on ? 'Exit full screen' : 'Full screen';
+        fsBtn.setAttribute('aria-pressed', String(on));
+      }
+    });
     const extra = fig.querySelector('.scene-extra') || el('div', { class: 'scene-extra' });
     ui.append(caption, controls, extra);
     fig.prepend(stageEl);
     fig.append(ui);
-    const s = { fig, name, stageEl, ui: { root: fig, caption, prevBtn, playBtn, nextBtn, scrub, stepLabel, resetBtn, extra, controls }, stage: null, visible: false, lastSeen: 0, loading: false };
+    const s = { fig, name, stageEl, ui: { root: fig, caption, prevBtn, playBtn, nextBtn, scrub, stepLabel, resetBtn, extra, controls, dots }, stage: null, visible: false, lastSeen: 0, loading: false };
     scenes.push(s);
+    // Keyboard: Space plays/pauses, arrows step, while the 3D view has focus.
+    stageEl.addEventListener('keydown', (e) => {
+      if (!s.player) return;
+      if (e.key === ' ' || e.key === 'k') s.player.toggle();
+      else if (e.key === 'ArrowRight') s.player.next();
+      else if (e.key === 'ArrowLeft') s.player.prev();
+      else return;
+      e.preventDefault();
+    });
 
     if (!CAN_3D || REDUCED) renderFallback(s, !CAN_3D ? 'nowebgl' : 'reduced');
     else stageEl.append(el('div', { class: 'scene-loading', text: 'Loading 3D scene…' }));
@@ -164,7 +175,24 @@ function setupScenes() {
     },
     { rootMargin: '150px 0px' }
   );
-  scenes.forEach((s) => io.observe(s.fig));
+  // Build scenes about a screen ahead of time, while the browser is idle,
+  // so the one-off setup cost doesn't land mid-scroll.
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+  const pre = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const s = scenes.find((x) => x.fig === e.target);
+        pre.unobserve(e.target);
+        if (!s.fallback && !s.stage) idle(() => loadScene(s), { timeout: 1500 });
+      });
+    },
+    { rootMargin: '120% 0px' }
+  );
+  scenes.forEach((s) => {
+    io.observe(s.fig);
+    pre.observe(s.fig);
+  });
 }
 
 async function loadScene(s) {
@@ -177,7 +205,12 @@ async function loadScene(s) {
     enforceBudget(s);
     s.stageEl.replaceChildren();
     const stage = new Stage(s.stageEl, mod.options || {});
-    s.stageEl.append(el('div', { class: 'scene-hint', 'aria-hidden': 'true', text: 'Drag to rotate' }));
+    s.stageEl.append(el('div', { class: 'scene-hint', 'aria-hidden': 'true', text: matchMedia('(pointer: fine)').matches ? 'Drag to rotate · Space to play · ← → to step' : 'Swipe sideways to rotate' }));
+    // Keep the subject framed above the floating caption panel.
+    const fitPanel = () => stage.setBottomInset(getComputedStyle(s.ui.root.querySelector('.scene-ui')).position === 'absolute' ? s.ui.root.querySelector('.scene-ui').offsetHeight - 40 : 0);
+    s.panelRO = new ResizeObserver(fitPanel);
+    s.panelRO.observe(s.ui.root.querySelector('.scene-ui'));
+    fitPanel();
     const api = await mod.build(stage, s.ui, ctx);
     const player = new Player({ ui: s.ui, steps: api.steps, apply: api.apply, loop: api.loop, onLoop: api.onLoop });
     api.init?.(player);
@@ -207,6 +240,7 @@ function enforceBudget(except) {
 
 function unloadScene(s) {
   s.api?.dispose?.();
+  s.panelRO?.disconnect();
   s.stage.dispose();
   s.stage = s.api = s.player = null;
   // Fresh copies of the scene's own controls drop old event listeners.
@@ -221,6 +255,7 @@ function renderFallback(s, reason) {
   s.fig.classList.add('is-fallback');
   const fb = FALLBACKS[s.name];
   s.stageEl.removeAttribute('role');
+  s.stageEl.removeAttribute('tabindex'); // a still image has nothing to control
   s.stageEl.innerHTML = fb.svg();
   s.ui.controls.hidden = true;
   s.ui.caption.hidden = true;
@@ -241,6 +276,7 @@ function renderFallback(s, reason) {
           note.remove();
           s.ui.controls.hidden = s.ui.caption.hidden = s.ui.extra.hidden = false;
           s.stageEl.setAttribute('role', 'img');
+          s.stageEl.tabIndex = 0;
           s.stageEl.replaceChildren(el('div', { class: 'scene-loading', text: 'Loading 3D scene…' }));
           if (s.name === 'timeline') setTimelineView('3d');
           loadScene(s);
@@ -269,6 +305,7 @@ const FREQ = [8.2, 1.5, 2.8, 4.3, 12.7, 2.2, 2.0, 6.1, 7.0, 0.15, 0.77, 4.0, 2.4
 const englishScore = (txt) => [...txt.toUpperCase()].reduce((s, c) => s + (FREQ[ABC.indexOf(c)] || 0), 0);
 
 function setupCaesar() {
+  if (!$('#caesar-wheel')) return;
   const svg = $('#caesar-wheel');
   const NS = 'http://www.w3.org/2000/svg';
   const mk = (tag, attrs) => {
@@ -331,6 +368,7 @@ function setupCaesar() {
    2b. Real AES-GCM via Web Crypto
    ============================================================ */
 function setupAesDemo() {
+  if (!$('#aes-msg')) return;
   const msg = $('#aes-msg');
   const keyOut = $('#aes-key');
   const ctOut = $('#aes-ct');
@@ -384,6 +422,7 @@ function setupAesDemo() {
    2e. Live SHA-256
    ============================================================ */
 function setupHashDemo() {
+  if (!$('#hash-input')) return;
   const input = $('#hash-input');
   const hexOut = $('#hash-hex');
   const stats = $('#hash-stats');
@@ -435,6 +474,7 @@ function setupHashDemo() {
    2f. Real ECDSA signatures
    ============================================================ */
 function setupSigDemo() {
+  if (!$('#sig-msg')) return;
   const msg = $('#sig-msg');
   const sigOut = $('#sig-value');
   const res = $('#sig-result');
@@ -477,6 +517,7 @@ const TLS_STEPS = [
   { chips: ['sym', 'hash'], text: '5 · From now on every byte is encrypted with fast symmetric encryption (AES or ChaCha20), and each piece is tamper-checked. The padlock appears.', msgs: [['⇄', 'encrypted data', 'sym']] },
 ];
 function setupTls() {
+  if (!$('#tls-svg')) return;
   const svg = $('#tls-svg');
   const text = $('#tls-step-text');
   const count = $('#tls-count');
@@ -530,6 +571,7 @@ function setTimelineView(v) {
 }
 
 async function setupTimeline() {
+  if (!$('#tl-list')) return;
   const { events, categories } = await data.timeline;
   const dlg = $('#tl-dialog');
   ctx.openEvent = (ev) => {
@@ -595,6 +637,7 @@ const ICONS = {
 const qClass = (q) => (q === 'Yes' ? 'q-yes' : q === 'Partly' ? 'q-partly' : 'q-no');
 
 async function setupWhichLock() {
+  if (!$('#wl-grid')) return;
   const { scenarios } = await data.scenarios;
   const grid = $('#wl-grid');
   const panel = $('#wl-panel');
@@ -657,6 +700,7 @@ async function setupWhichLock() {
    ============================================================ */
 const CHAIN = ['Old algorithms', 'Bugs', 'Randomness', 'Human error', 'Side channels', 'The maths', 'Backdoors', 'Supply chain', 'Homemade crypto', 'Harvest now', 'Slow migration'];
 function setupRisks() {
+  if (!$('#chain')) return;
   const svg = $('#chain');
   const cards = $$('#risk-grid .risk');
   let html = '';
@@ -734,6 +778,7 @@ const WAVES = [
   { name: 'Quantum computing (now)', stages: ['Quantum computers are being built.', 'A big one could break RSA and elliptic curves; data can be harvested today.', 'Post-quantum cryptography: ML-KEM, ML-DSA, SLH-DSA.', 'Standards published in 2024; a global migration is under way, with 2030 and 2035 deadlines.'] },
 ];
 function setupPattern() {
+  if (!$('#pattern-track')) return;
   const items = $$('#pattern-track li');
   const grid = $('#wave-grid');
   let w = 0;
@@ -783,6 +828,7 @@ function setupPattern() {
    7. Checklist
    ============================================================ */
 function setupChecklist() {
+  if (!$('#checklist')) return;
   const boxes = $$('#checklist input');
   const out = $('#checklist-score');
   const update = () => {

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How it goes wrong · Cryptography, Explained</title>
+  <meta name="description" content="An interactive, visual explainer of cryptography for people with no technical background: ciphers, keys, hashing, signatures, the history of codebreaking and the post-quantum future." />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e1326'/%3E%3Cpath d='M11 14v-3a5 5 0 0 1 10 0v3' fill='none' stroke='%23f5b13d' stroke-width='2.5'/%3E%3Crect x='8' y='14' width='16' height='12' rx='3' fill='%23f5b13d'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-page="risks">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html" aria-label="Cryptography, Explained: home">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0e1326"/><path d="M11 14v-3a5 5 0 0 1 10 0v3" fill="none" stroke="#f5b13d" stroke-width="2.5"/><rect x="8" y="14" width="16" height="12" rx="3" fill="#f5b13d"/></svg>
+        <span>Cryptography, Explained</span>
+      </a>
+      <nav aria-label="Sections">
+        <ul>
+          <li><a href="index.html">Why</a></li>
+          <li><a href="building-blocks.html">Building blocks</a></li>
+          <li><a href="timeline.html">Timeline</a></li>
+          <li><a href="which-lock.html">Which lock?</a></li>
+          <li><a href="risks.html" aria-current="page">Risks</a></li>
+          <li><a href="history.html">History’s pattern</a></li>
+          <li><a href="future.html">Future</a></li>
+          <li><a href="glossary.html">Glossary</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+  </header>
+
+  <main id="main">
+    <section id="risks" class="section" aria-labelledby="risk-h">
+      <div class="prose">
+        <p class="kicker">Part 5</p>
+        <h2 id="risk-h">How it goes wrong</h2>
+        <p class="lede">Security is a chain: it’s only as strong as its weakest link. And the maths is usually <em>not</em> the weak link.</p>
+      </div>
+      <div class="chain-wrap">
+        <svg id="chain" viewBox="0 0 1000 170" role="img" aria-label="A chain of ten links. The link labelled 'The maths' is thick and strong; the others, such as old algorithms, bugs, bad randomness and human error, are thinner and one is cracked."></svg>
+      </div>
+      <ol class="risk-grid" id="risk-grid">
+        <li class="risk"><h3>1. Outdated algorithms</h3><p><strong>Example:</strong> MD5, SHA-1 and DES were broken years ago but still turn up in old systems.</p><p class="lesson">Lesson: retire broken tools, even when nothing has gone wrong yet.</p></li>
+        <li class="risk"><h3>2. Implementation bugs</h3><p><strong>Example:</strong> Heartbleed (2014). A missing length check in OpenSSL let attackers read servers’ memory, including secret keys.</p><p class="lesson">Lesson: sound maths can still be wrapped in faulty code.</p></li>
+        <li class="risk"><h3>3. Bad randomness</h3><p><strong>Example:</strong> a 2006 change to Debian’s OpenSSL (found in 2008) left only about 32,768 possible keys. In 2010, a games console’s signatures reused one “random” number, exposing its signing key.</p><p class="lesson">Lesson: keys are only as unpredictable as the randomness behind them.</p></li>
+        <li class="risk"><h3>4. Key management &amp; human error</h3><p><strong>Example:</strong> keys left in public code repositories, lost backups, and phishing emails that simply ask for the password.</p><p class="lesson">Lesson: encryption can’t help if someone hands over the key.</p></li>
+        <li class="risk"><h3>5. Side channels</h3><p><strong>Example:</strong> researchers have recovered keys by measuring how long operations take, how much power a chip draws, even the sound a computer makes.</p><p class="lesson">Lesson: devices leak information beyond their outputs.</p></li>
+        <li class="risk"><h3>6. Backdoors &amp; policy pressure</h3><p><strong>Example:</strong> the Clipper Chip (1993); the Dual_EC_DRBG random-number standard (withdrawn 2014); recurring debates over “lawful access” to encrypted messages.</p><p class="lesson">Lesson: a door built for the good guys can be used by anyone who finds it.</p></li>
+        <li class="risk"><h3>7. Supply-chain compromise</h3><p><strong>Example:</strong> in 2024 a contributor to the widely used xz-utils library slipped in a hidden backdoor. An engineer spotted it by chance, before it reached most systems.</p><p class="lesson">Lesson: you inherit the security of everything you install.</p></li>
+        <li class="risk"><h3>8. “Rolling your own crypto”</h3><p><strong>Example:</strong> homemade ciphers in apps and devices are regularly broken within days of being examined.</p><p class="lesson">Lesson: use well-reviewed standards and libraries.</p></li>
+        <li class="risk"><h3>9. Harvest now, decrypt later</h3><p><strong>Example:</strong> traffic recorded today could be decrypted by a future quantum computer.</p><p class="lesson">Lesson: secrets with a long life need quantum-safe protection now.</p></li>
+        <li class="risk"><h3>10. Slow migration</h3><p><strong>Example:</strong> SHA-1 was shown to be weak in 2005; a real collision was published in 2017, and some systems used it for years after.</p><p class="lesson">Lesson: moving off old algorithms has historically taken 10–20 years. Start early.</p></li>
+      </ol>
+
+      <div class="demo quiz" id="quiz">
+        <h3>Risk meter: safe or risky?</h3>
+        <p class="small">Five quick situations. Make a call, get the explanation.</p>
+        <ol id="quiz-list" class="quiz-list"></ol>
+        <p id="quiz-score" class="quiz-score" aria-live="polite"></p>
+      </div>
+      <aside class="takeaway"><strong>The takeaway</strong> The maths rarely fails. People, code, randomness and slow upgrades do.</aside>
+    </section>
+    <nav class="pager" aria-label="Chapters">
+      <a class="pager-prev" href="which-lock.html"><span>Previous</span>Which lock for which door?</a>
+      <a class="pager-next" href="history.html"><span>Next chapter</span>How the field reacted to new technology</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="prose">
+      <p>An educational explainer. All visuals are generated in code; live demos use your browser’s built-in Web Crypto API and nothing leaves your device.</p>
+      <p class="small">Dates are checked against primary sources where possible. Approximate dates are marked with “~”; notes on how each date was checked live in <code>data/timeline.json</code>.</p>
+    </div>
+  </footer>
+
+  <div class="term-tip" id="term-tip" role="tooltip" hidden></div>
+</body>
+</html>

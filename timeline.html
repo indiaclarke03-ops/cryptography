@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>A timeline of breakthroughs · Cryptography, Explained</title>
+  <meta name="description" content="An interactive, visual explainer of cryptography for people with no technical background: ciphers, keys, hashing, signatures, the history of codebreaking and the post-quantum future." />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e1326'/%3E%3Cpath d='M11 14v-3a5 5 0 0 1 10 0v3' fill='none' stroke='%23f5b13d' stroke-width='2.5'/%3E%3Crect x='8' y='14' width='16' height='12' rx='3' fill='%23f5b13d'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body data-page="timeline">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="index.html" aria-label="Cryptography, Explained: home">
+        <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0e1326"/><path d="M11 14v-3a5 5 0 0 1 10 0v3" fill="none" stroke="#f5b13d" stroke-width="2.5"/><rect x="8" y="14" width="16" height="12" rx="3" fill="#f5b13d"/></svg>
+        <span>Cryptography, Explained</span>
+      </a>
+      <nav aria-label="Sections">
+        <ul>
+          <li><a href="index.html">Why</a></li>
+          <li><a href="building-blocks.html">Building blocks</a></li>
+          <li><a href="timeline.html" aria-current="page">Timeline</a></li>
+          <li><a href="which-lock.html">Which lock?</a></li>
+          <li><a href="risks.html">Risks</a></li>
+          <li><a href="history.html">History’s pattern</a></li>
+          <li><a href="future.html">Future</a></li>
+          <li><a href="glossary.html">Glossary</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+  </header>
+
+  <main id="main">
+    <section id="timeline" class="section" aria-labelledby="tl-h">
+      <div class="prose">
+        <p class="kicker">Part 3</p>
+        <h2 id="tl-h">A timeline of breakthroughs</h2>
+        <p class="lede">Nearly 4,000 years of attack and defence. Watch for the rhythm: a method is trusted, then <span class="broken-chip" aria-hidden="true">✗</span> broken, then replaced.</p>
+      </div>
+      <div class="tl-toolbar">
+        <div class="seg" role="group" aria-label="Timeline view">
+          <button class="btn" type="button" data-view="3d" aria-pressed="true">3D journey</button>
+          <button class="btn" type="button" data-view="list" aria-pressed="false">List</button>
+        </div>
+        <div class="filters" role="group" aria-label="Filter by era" id="tl-filters"></div>
+      </div>
+      <div class="tl3d-scroll" id="tl3d-wrap">
+        <div class="tl3d-sticky">
+          <figure class="scene tall" data-scene="timeline" data-label="Event cards floating along a spiral path through space, colour-coded by era. Broken methods are shown cracked.">
+            <div class="scene-extra">
+              <button class="btn ghost" type="button" data-action="open-event">Details</button>
+              <span class="small">Scroll, use Back/Next, or click a card.</span>
+            </div>
+          </figure>
+        </div>
+      </div>
+      <ol class="tl-list" id="tl-list" hidden></ol>
+      <dialog id="tl-dialog" aria-labelledby="tl-dialog-title">
+        <form method="dialog">
+          <p class="kicker" id="tl-dialog-meta"></p>
+          <h3 id="tl-dialog-title"></h3>
+          <p id="tl-dialog-desc"></p>
+          <p id="tl-dialog-details"></p>
+          <p class="why" id="tl-dialog-why"></p>
+          <p class="small muted" id="tl-dialog-verify"></p>
+          <button class="btn accent" value="close">Close</button>
+        </form>
+      </dialog>
+      <aside class="takeaway"><strong>The takeaway</strong> Every “unbreakable” method has eventually met its match; the designs that last are the ones attacked in public for years.</aside>
+    </section>
+    <nav class="pager" aria-label="Chapters">
+      <a class="pager-prev" href="building-blocks.html"><span>Previous</span>The building blocks</a>
+      <a class="pager-next" href="which-lock.html"><span>Next chapter</span>Which lock for which door?</a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="prose">
+      <p>An educational explainer. All visuals are generated in code; live demos use your browser’s built-in Web Crypto API and nothing leaves your device.</p>
+      <p class="small">Dates are checked against primary sources where possible. Approximate dates are marked with “~”; notes on how each date was checked live in <code>data/timeline.json</code>.</p>
+    </div>
+  </footer>
+
+  <div class="term-tip" id="term-tip" role="tooltip" hidden></div>
+</body>
+</html>
